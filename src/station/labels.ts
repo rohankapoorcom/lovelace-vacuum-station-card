@@ -175,6 +175,43 @@ export function windowFillClass(fill: number | undefined): string {
     return "";
 }
 
+export function lastRunKind(vacuumState: string | undefined): "This run" | "Last run" {
+    if (vacuumState === "cleaning" || vacuumState === "paused") return "This run";
+    return "Last run";
+}
+
+export function cleanedAreaLabel(state: string | undefined, unit: string | undefined): string | undefined {
+    const value = Number(state);
+    if (!Number.isFinite(value) || value <= 0) return undefined;
+    const normalized = (unit ?? "").toLowerCase();
+    // The original Valetudo tile multiplies this sensor by 0.0001 and shows m².
+    const squareMeters =
+        normalized === "m²" || normalized === "m2"
+            ? value
+            : value * (normalized === "ft²" || normalized === "ft2" ? 0.092903 : 0.0001);
+    if (squareMeters <= 0) return undefined;
+    return `${Math.round(squareMeters)} m²`;
+}
+
+export function cleaningTimeLabel(state: string | undefined, unit: string | undefined): string | undefined {
+    const value = Number(state);
+    if (!Number.isFinite(value) || value <= 0) return undefined;
+    const normalized = (unit ?? "").toLowerCase();
+    const minutes = normalized === "min" || normalized === "minutes" ? value : value / 60;
+    if (minutes <= 0) return undefined;
+    return `${Math.round(minutes)} min`;
+}
+
+export function lastRunLabel(
+    vacuumState: string | undefined,
+    area: string | undefined,
+    time: string | undefined,
+): string | undefined {
+    const parts = [area, time].filter((part): part is string => Boolean(part));
+    if (parts.length === 0) return undefined;
+    return `${lastRunKind(vacuumState)} · ${parts.join(" · ")}`;
+}
+
 export function mopAttachmentLabel(state: string | undefined): string | undefined {
     if (!state) return undefined;
     const lowered = state.toLowerCase();

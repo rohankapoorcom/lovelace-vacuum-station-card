@@ -61,6 +61,15 @@ export function validateStationConfig(station: unknown): string[] {
             }
         }
     }
+    if (station.last_run !== undefined) {
+        if (!isMapping(station.last_run)) {
+            errors.push("station.last_run must be a mapping");
+        } else {
+            for (const key of ["area", "time"] as const) {
+                if (!isOptionalString(station.last_run[key])) errors.push(`station.last_run.${key} must be a string`);
+            }
+        }
+    }
     if (station.consumables !== undefined) {
         if (!Array.isArray(station.consumables)) {
             errors.push("station.consumables must be a list");

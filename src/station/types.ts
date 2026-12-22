@@ -24,6 +24,11 @@ export interface StationSelectConfig {
     readonly water?: string;
 }
 
+export interface StationLastRunConfig {
+    readonly area?: string;
+    readonly time?: string;
+}
+
 export interface StationConsumableConfig {
     readonly name: string;
     readonly entity: string;
@@ -47,6 +52,7 @@ export interface StationConfig {
     readonly windows?: StationWindowConfig;
     readonly dock?: StationDockConfig;
     readonly selects?: StationSelectConfig;
+    readonly last_run?: StationLastRunConfig;
     readonly consumables?: StationConsumableConfig[];
 }
 

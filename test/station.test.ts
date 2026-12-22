@@ -11,6 +11,9 @@ import {
     remainingRatio,
     windowFillPercent,
     windowStatusLabel,
+    cleanedAreaLabel,
+    cleaningTimeLabel,
+    lastRunLabel,
 } from "../src/station/labels";
 import { otherRobotsDue, robotNeedsAttention } from "../src/station/attention";
 import { fixtureConfig, fixtureHass, loadSyntheticFixture, mountCard } from "./harness";
@@ -56,6 +59,15 @@ describe("station labels and care", () => {
         expect(optionIcon("mode", "vacuum_then_mop")).toBe("valetudo:mode-vacuum-then-mop");
         expect(optionIcon("fan", "max")).toBe("valetudo:fan-max");
         expect(optionIcon("water", "medium")).toBe("valetudo:water-medium");
+    });
+
+    it("formats last-run area and time the same way as the original Valetudo tiles", () => {
+        expect(cleanedAreaLabel("27900.0558001116", "in²")).toBe("3 m²");
+        expect(cleaningTimeLabel("3060", "s")).toBe("51 min");
+        expect(cleanedAreaLabel("0", "in²")).toBeUndefined();
+        expect(lastRunLabel("docked", "3 m²", "51 min")).toBe("Last run · 3 m² · 51 min");
+        expect(lastRunLabel("cleaning", "3 m²", "51 min")).toBe("This run · 3 m² · 51 min");
+        expect(lastRunLabel("docked", undefined, undefined)).toBeUndefined();
     });
 
     it("treats an ok dock window as full and labels it OK", () => {
@@ -177,6 +189,22 @@ describe("station card render", () => {
             last_updated: "",
             context: { id: "6", parent_id: null, user_id: null },
         };
+        hass.states["sensor.upstairs_clean_area"] = {
+            entity_id: "sensor.upstairs_clean_area",
+            state: "27900.0558001116",
+            attributes: { unit_of_measurement: "in²" },
+            last_changed: "",
+            last_updated: "",
+            context: { id: "8", parent_id: null, user_id: null },
+        };
+        hass.states["sensor.upstairs_clean_time"] = {
+            entity_id: "sensor.upstairs_clean_time",
+            state: "3060",
+            attributes: { unit_of_measurement: "s" },
+            last_changed: "",
+            last_updated: "",
+            context: { id: "9", parent_id: null, user_id: null },
+        };
         hass.states["sensor.upstairs_clean_water"] = {
             entity_id: "sensor.upstairs_clean_water",
             state: "ok",
@@ -200,6 +228,10 @@ describe("station card render", () => {
                     model: "Dreame X40 Ultra",
                     battery: "sensor.upstairs_battery",
                     dock_status: "sensor.upstairs_dock",
+                    last_run: {
+                        area: "sensor.upstairs_clean_area",
+                        time: "sensor.upstairs_clean_time",
+                    },
                     dock: {
                         empty: "button.upstairs_empty",
                         wash: "button.upstairs_wash",
@@ -229,6 +261,7 @@ describe("station card render", () => {
         expect(root.textContent).toContain("98%");
         expect(root.querySelector(".station-battery-value ha-icon")).not.toBeNull();
         expect(root.querySelector(".station-robot")).not.toBeNull();
+        expect(root.querySelector(".station-last-run")?.textContent).toBe("Last run · 3 m² · 51 min");
         expect(root.querySelector(".station-window-icon")?.getAttribute("icon")).toBe("mdi:water");
         expect(root.querySelectorAll(".station-window")).toHaveLength(1);
         expect(root.textContent).toContain("Washing mops");

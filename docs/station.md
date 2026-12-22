@@ -18,6 +18,9 @@ robots:
       error: sensor.example_upstairs_error
       dock_status: sensor.example_upstairs_dock_status
       mop_attached: binary_sensor.example_upstairs_mop
+      last_run:
+        area: sensor.example_upstairs_current_statistics_area
+        time: sensor.example_upstairs_current_statistics_time
       windows:
         clean_water: sensor.example_upstairs_clean_water
         dirty_water: sensor.example_upstairs_dirty_water
@@ -42,6 +45,8 @@ robots:
 A window, care row, or dock button renders only when that entity exists. The `robots` list accepts any number of entries: one robot, two, five, or more. Each entry is a full map-card config plus that robot's station entities. Only the selected robot's map is mounted. A single robot hides the tab strip; two or more robots show a scrolling strip of every configured name.
 
 The card paints with Home Assistant theme tokens: `--ha-card-background`, `--primary-text-color`, `--accent-color`, `--card-background-color`, and `--divider-color`. Dropdown menus use the opaque menu surface so they stay readable over the map.
+
+`station.last_run` shows cleaned area and time in the identity block. While the robot is cleaning or paused the line reads This run; otherwise it reads Last run. The line stays hidden when both values are 0.
 
 Start cleans the selected rooms. With no rooms selected, Start calls `vacuum.start` and cleans every room on that robot's map. The Start caption reads All rooms until a room is selected.
 

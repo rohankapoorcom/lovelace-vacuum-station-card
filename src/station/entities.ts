@@ -37,6 +37,8 @@ export function stationEntityIds(station: StationConfig | undefined): string[] {
     add(station.selects?.mode);
     add(station.selects?.fan);
     add(station.selects?.water);
+    add(station.last_run?.area);
+    add(station.last_run?.time);
     for (const consumable of station.consumables ?? []) {
         add(consumable.entity);
         add(consumable.reset);

@@ -11,9 +11,12 @@ import {
 import { entityExists, entityState, presentConsumables, selectOptions } from "./entities";
 import {
     batteryIcon,
+    cleanedAreaLabel,
+    cleaningTimeLabel,
     dockStatusLabel,
     isActiveError,
     isConsumableDue,
+    lastRunLabel,
     mopAttachmentLabel,
     optionIcon,
     optionLabel,
@@ -103,6 +106,23 @@ export function renderStationColumn(card: XiaomiVacuumMapCard, station: StationC
     const error = entityState(card.hass, station.error);
     const dockStatus = entityState(card.hass, station.dock_status)?.state;
     const mop = mopAttachmentLabel(entityState(card.hass, station.mop_attached)?.state);
+    const areaEntity = entityState(card.hass, station.last_run?.area);
+    const timeEntity = entityState(card.hass, station.last_run?.time);
+    const lastRun = lastRunLabel(
+        vacuum?.state,
+        cleanedAreaLabel(
+            areaEntity?.state,
+            typeof areaEntity?.attributes.unit_of_measurement === "string"
+                ? areaEntity.attributes.unit_of_measurement
+                : undefined,
+        ),
+        cleaningTimeLabel(
+            timeEntity?.state,
+            typeof timeEntity?.attributes.unit_of_measurement === "string"
+                ? timeEntity.attributes.unit_of_measurement
+                : undefined,
+        ),
+    );
     const washing = dockStatus === "cleaning";
     const drying = dockStatus === "drying";
     return html`
@@ -124,6 +144,7 @@ export function renderStationColumn(card: XiaomiVacuumMapCard, station: StationC
                         }
                     </div>
                     ${mop ? html`<div class="station-muted">${mop}</div>` : nothing}
+                    ${lastRun ? html`<div class="station-muted station-last-run">${lastRun}</div>` : nothing}
                     ${isActiveError(error?.state) ? html`<div class="station-error">${error?.state}</div>` : nothing}
                 </div>
             </div>
