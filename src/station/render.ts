@@ -1,7 +1,13 @@
 import { html, nothing, type TemplateResult } from "lit";
 
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
-import { callStationVacuum, pressStationButton, selectStationOption, startStationRun } from "./actions";
+import {
+    callStationVacuum,
+    pressStationButton,
+    selectStationOption,
+    startStationRun,
+    stationStartsAllRooms,
+} from "./actions";
 import { entityExists, entityState, presentConsumables, selectOptions } from "./entities";
 import {
     batteryIcon,
@@ -222,8 +228,9 @@ function startCaption(card: XiaomiVacuumMapCard): string {
     const rooms = card.selectedRooms ?? [];
     if (rooms.length === 1) return "1 room";
     if (rooms.length > 1) return `${rooms.length} rooms`;
+    if (stationStartsAllRooms(card)) return "All rooms";
     const mode = card._getCurrentMode()?.name;
-    return mode ? `Select ${mode.toLowerCase()}` : "Whole house";
+    return mode ? `Select ${mode.toLowerCase()}` : "Select rooms";
 }
 
 function renderModeSegments(card: XiaomiVacuumMapCard, entityId: string | undefined): TemplateResult | typeof nothing {

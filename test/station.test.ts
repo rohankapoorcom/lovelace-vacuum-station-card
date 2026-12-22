@@ -189,6 +189,12 @@ describe("station card render", () => {
         const card = await mountCard(
             {
                 ...fixtureConfig(fixture),
+                vacuum_platform: "Hypfer/Valetudo",
+                map_modes: [
+                    { template: "vacuum_clean_segment" },
+                    { template: "vacuum_clean_zone" },
+                    { template: "vacuum_goto" },
+                ],
                 station: {
                     name: "Upstairs",
                     model: "Dreame X40 Ultra",
@@ -235,6 +241,17 @@ describe("station card render", () => {
         ]);
         expect(root.querySelector(".station-dockbar")).not.toBeNull();
         expect(root.textContent).toContain("Start");
+        expect(root.querySelector('.station-dockbar button[aria-label="Clean all rooms"]')).toBeNull();
+        expect(root.querySelector(".station-start-detail")?.textContent).toBe("All rooms");
+        root.querySelector(".station-start")?.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+        await card.element.updateComplete;
+        expect(hass.callService).toHaveBeenCalledWith(
+            "vacuum",
+            "start",
+            { entity_id: "vacuum.roborock_s7" },
+            undefined,
+            false,
+        );
         expect(root.querySelector('.station-segments button[aria-label="Vacuum → Mop"]')).not.toBeNull();
         expect(root.querySelector('.station-dockbar button[aria-label="Stop"]')).toBeNull();
         expect(root.querySelector('.station-dockbar button[aria-label="Home"]')).toBeNull();

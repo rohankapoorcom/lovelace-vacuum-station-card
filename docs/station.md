@@ -43,4 +43,6 @@ A window, care row, or dock button renders only when that entity exists. The `ro
 
 The card paints with Home Assistant theme tokens: `--ha-card-background`, `--primary-text-color`, `--accent-color`, `--card-background-color`, and `--divider-color`. Dropdown menus use the opaque menu surface so they stay readable over the map.
 
+Start cleans the selected rooms. With no rooms selected, Start calls `vacuum.start` and cleans every room on that robot's map. The Start caption reads All rooms until a room is selected.
+
 Below a 400 px card width the layout stacks as identity, map, Start, then the dock tiles. The map and Start stay above the dock windows so a phone can clean a room without scrolling past the station first. Unselected rooms keep their icons and hide the name pills, which otherwise overlap on a narrow map. Selecting a room still shows its name.
