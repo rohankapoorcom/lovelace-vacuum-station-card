@@ -279,6 +279,7 @@ describe("station host errors", () => {
             title: "Vacuums",
             robots: [
                 {
+                    type: "custom:better-xiaomi-vacuum-map-card",
                     name: "Upstairs",
                     entity: "vacuum.upstairs",
                     map_source: { camera: "camera.upstairs" },
