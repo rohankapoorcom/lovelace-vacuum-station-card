@@ -1,7 +1,7 @@
 import type { XiaomiVacuumMapCardConfig } from "../types/types";
 
 export type StationPane = "map" | "care";
-export type StationMenu = "mode" | "fan" | "water" | "map";
+export type StationMenu = "mode" | "fan" | "water";
 
 export interface StationWindowConfig {
     readonly clean_water?: string;

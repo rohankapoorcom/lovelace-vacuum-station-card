@@ -31,6 +31,8 @@ import {
 } from "./labels";
 import { setCurrentMode } from "../card/selection";
 import { RepeatsType } from "../model/map_mode/repeats-type";
+import { SelectionType } from "../model/map_mode/selection-type";
+import type { MapMode } from "../model/map_mode/map-mode";
 import type { StationConfig } from "./types";
 
 function windowTile(
@@ -250,8 +252,52 @@ function startCaption(card: XiaomiVacuumMapCard): string {
     if (rooms.length === 1) return "1 room";
     if (rooms.length > 1) return `${rooms.length} rooms`;
     if (stationStartsAllRooms(card)) return "All rooms";
-    const mode = card._getCurrentMode()?.name;
-    return mode ? `Select ${mode.toLowerCase()}` : "Select rooms";
+    const mode = card._getCurrentMode();
+    return mode ? `Select ${stationMapModeLabel(mode).toLowerCase()}` : "Select rooms";
+}
+
+function stationMapModeLabel(mode: MapMode): string {
+    if (typeof mode.config.name === "string" && mode.config.name.length > 0) return mode.name;
+    switch (mode.selectionType) {
+        case SelectionType.ROOM:
+            return "Rooms";
+        case SelectionType.MANUAL_RECTANGLE:
+        case SelectionType.PREDEFINED_RECTANGLE:
+        case SelectionType.MANUAL_ROTATABLE_RECTANGLE:
+            return "Zone";
+        case SelectionType.MANUAL_POINT:
+        case SelectionType.PREDEFINED_POINT:
+            return "Go to";
+        default:
+            return mode.name;
+    }
+}
+
+export function renderStationMapModes(card: XiaomiVacuumMapCard): TemplateResult | typeof nothing {
+    if (card.modes.length <= 1) return nothing;
+    return html`
+        <div class="station-map-modes station-segments" role="group" aria-label="Map mode">
+            ${card.modes.map((item, index) => {
+                const label = stationMapModeLabel(item);
+                const selected = index === card.selectedMode;
+                return html`
+                    <button
+                        class=${selected ? "selected" : ""}
+                        title=${label}
+                        aria-label=${label}
+                        aria-pressed=${selected ? "true" : "false"}
+                        @click=${(event: Event) => {
+                            event.stopPropagation();
+                            card.stationMenu = undefined;
+                            setCurrentMode(card, index);
+                        }}>
+                        <ha-icon icon=${item.icon}></ha-icon>
+                        <span>${label}</span>
+                    </button>
+                `;
+            })}
+        </div>
+    `;
 }
 
 function renderModeSegments(card: XiaomiVacuumMapCard, entityId: string | undefined): TemplateResult | typeof nothing {
@@ -334,53 +380,6 @@ export function renderStationBottomBar(card: XiaomiVacuumMapCard, station: Stati
                       `
                     : nothing
             }
-            <button
-                class="station-round"
-                title="Locate"
-                aria-label="Locate"
-                @click=${() => {
-                    void callStationVacuum(card, "locate");
-                }}>
-                <ha-icon icon="mdi:map-marker"></ha-icon>
-            </button>
-            ${
-                card.modes.length > 1
-                    ? html`
-                          <div class="station-select">
-                              <button
-                                  class="station-select-button"
-                                  aria-expanded=${card.stationMenu === "map" ? "true" : "false"}
-                                  @click=${() => {
-                                      card.stationMenu = card.stationMenu === "map" ? undefined : "map";
-                                  }}>
-                                  <ha-icon icon=${mode?.icon ?? "mdi:floor-plan"}></ha-icon>
-                                  <span>${mode?.name ?? "Rooms"}</span>
-                              </button>
-                              ${
-                                  card.stationMenu === "map"
-                                      ? html`
-                                            <div class="station-menu" role="listbox">
-                                                ${card.modes.map(
-                                                    (item, index) => html`
-                                                        <button
-                                                            class=${index === card.selectedMode ? "selected" : ""}
-                                                            @click=${() => {
-                                                                card.stationMenu = undefined;
-                                                                setCurrentMode(card, index);
-                                                            }}>
-                                                            <ha-icon icon=${item.icon}></ha-icon>
-                                                            <span>${item.name}</span>
-                                                        </button>
-                                                    `,
-                                                )}
-                                            </div>
-                                        `
-                                      : nothing
-                              }
-                          </div>
-                      `
-                    : nothing
-            }
             ${
                 mode && mode.repeatsType !== RepeatsType.NONE
                     ? html`
@@ -398,6 +397,15 @@ export function renderStationBottomBar(card: XiaomiVacuumMapCard, station: Stati
                       `
                     : nothing
             }
+            <button
+                class="station-round"
+                title="Locate"
+                aria-label="Locate"
+                @click=${() => {
+                    void callStationVacuum(card, "locate");
+                }}>
+                <ha-icon icon="mdi:map-marker"></ha-icon>
+            </button>
             ${renderModeSegments(card, station.selects?.mode)}
             <div class="station-bar-settings">
                 ${renderSelect(card, "fan", station.selects?.fan)}

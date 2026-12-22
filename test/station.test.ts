@@ -275,7 +275,16 @@ describe("station card render", () => {
         expect(root.querySelector(".station-dockbar")).not.toBeNull();
         expect(root.textContent).toContain("Start");
         expect(root.querySelector('.station-dockbar button[aria-label="Clean all rooms"]')).toBeNull();
+        expect(root.querySelector('.station-dockbar button[aria-label="Rooms"]')).toBeNull();
         expect(root.querySelector(".station-start-detail")?.textContent).toBe("All rooms");
+        expect(
+            [...root.querySelectorAll(".station-dockbar > button")].map(
+                button => button.getAttribute("aria-label") || button.textContent?.trim().replace(/\s+/g, " "),
+            ),
+        ).toEqual(["Start All rooms", "Repeats 1", "Locate"]);
+        const mapModes = [...root.querySelectorAll(".station-map-modes button")];
+        expect(mapModes.map(button => button.getAttribute("aria-label"))).toEqual(["Rooms", "Zone", "Go to"]);
+        expect(mapModes[0]?.getAttribute("aria-pressed")).toBe("true");
         root.querySelector(".station-start")?.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
         await card.element.updateComplete;
         expect(hass.callService).toHaveBeenCalledWith(
@@ -285,11 +294,20 @@ describe("station card render", () => {
             undefined,
             false,
         );
+        mapModes[1]?.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+        await card.element.updateComplete;
+        expect(root.querySelector('.station-map-modes button[aria-label="Zone"]')?.getAttribute("aria-pressed")).toBe(
+            "true",
+        );
+        expect(root.querySelector(".station-start-detail")?.textContent).toBe("Select zone");
         expect(root.querySelector('.station-segments button[aria-label="Vacuum → Mop"]')).not.toBeNull();
         expect(root.querySelector('.station-dockbar button[aria-label="Stop"]')).toBeNull();
         expect(root.querySelector('.station-dockbar button[aria-label="Home"]')).toBeNull();
-        expect(root.querySelector(".station-segments")?.textContent).toContain("Vacuum → Mop");
+        expect(root.querySelector(".station-dockbar .station-segments")?.textContent).toContain("Vacuum → Mop");
         expect(root.getElementById("map-zoomer")).not.toBeNull();
+        card.element.mapLocked = false;
+        await card.element.updateComplete;
+        expect(root.querySelector(".map-zoom-icons")?.getAttribute("style")).toContain("visibility: visible");
 
         const careButton = [...root.querySelectorAll("button")].find(button => button.textContent?.trim() === "Care");
         careButton?.click();
@@ -299,6 +317,7 @@ describe("station card render", () => {
         expect(root.textContent).toContain("Reset");
         expect(root.getElementById("map-zoomer")).not.toBeNull();
         expect(root.querySelector(".station-map-pane")?.classList.contains("station-hidden")).toBe(true);
+        expect(root.querySelector(".map-zoom-icons")?.getAttribute("style")).toContain("visibility: hidden");
 
         await card.cleanup();
     });

@@ -13,6 +13,7 @@ import {
     renderStationCare,
     renderStationColumn,
     renderStationMapHeader,
+    renderStationMapModes,
     renderStationPaneSwitch,
 } from "./station/render";
 import { stationEntitiesChanged } from "./station/entities";
@@ -831,7 +832,14 @@ export class XiaomiVacuumMapCard extends LitElement {
                             @click="${this._toggleLock}"></ha-icon>
                     </div>
                     ${renderMapFeedback(this)}
-                    <div class="map-zoom-icons" style="visibility: ${this.mapLocked ? "hidden" : "visible"}">
+                    ${config.station ? renderStationMapModes(this) : nothing}
+                    <div
+                        class="map-zoom-icons"
+                        style="visibility: ${
+                            this.mapLocked || (Boolean(config.station) && this.stationPane === "care")
+                                ? "hidden"
+                                : "visible"
+                        }">
                         <ha-icon
                             icon="mdi:image-filter-center-focus"
                             class="icon-on-map clickable ripple"
