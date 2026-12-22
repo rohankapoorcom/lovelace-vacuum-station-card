@@ -1,6 +1,6 @@
 ---
 name: report-problem
-description: Turn a user's Better Xiaomi Vacuum Map Card problem into a complete, redacted, reproducible agent report, show it to the user for confirmation, and file it on the fork's tracker. Use when a user describes a card bug, a map/room/calibration/tile/editor problem, or points you at an existing issue to enrich.
+description: Turn a user's Vacuum Station Card problem into a complete, redacted, reproducible agent report, show it to the user for confirmation, and file it on the fork's tracker. Use when a user describes a card bug, a map/room/calibration/tile/editor problem, or points you at an existing issue to enrich.
 ---
 
 # Report a card problem, end to end
@@ -11,7 +11,7 @@ user the link. The maintainer trusts agent reports more than hand-written ones b
 complete and structured, so do not hand collection or diagnosis work back to the user that you can
 do yourself.
 
-Repository: `Igloczek/lovelace-better-xiaomi-vacuum-map-card`. The tooling lives in
+Repository: `rohankapoorcom/lovelace-vacuum-station-card`. The tooling lives in
 [`scripts/agent-report/`](../../../scripts/agent-report/) (Node 22+, no dependencies).
 
 ## Ground rules
@@ -37,7 +37,7 @@ Repository: `Igloczek/lovelace-better-xiaomi-vacuum-map-card`. The tooling lives
 ## 1. Get the repository
 
 ```sh
-git clone --depth 1 https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card.git vacuum-card
+git clone --depth 1 https://github.com/rohankapoorcom/lovelace-vacuum-station-card.git vacuum-card
 cd vacuum-card
 ```
 
@@ -92,7 +92,7 @@ Spend real effort here; this is what makes an agent report better than a human o
 
 - Re-read the user's symptom against the collected data and the card source in `src/`.
 - Check the obvious causes first: an outdated card (compare with
-  `gh release view --repo Igloczek/lovelace-better-xiaomi-vacuum-map-card`), a config validation
+  `gh release view --repo rohankapoorcom/lovelace-vacuum-station-card`), a config validation
   message, a missing `rooms`/`calibration_points` attribute, a platform template whose
   `unique_id_regex` does not match the registry, a camera integration problem rather than a card
   problem.
@@ -121,7 +121,7 @@ such as the map image).
 ## 6. Check for duplicates
 
 ```sh
-gh issue list --repo Igloczek/lovelace-better-xiaomi-vacuum-map-card --state all --search "<symptom keywords>"
+gh issue list --repo rohankapoorcom/lovelace-vacuum-station-card --state all --search "<symptom keywords>"
 ```
 
 Search with `--search` on the error text, integration and symptom; read likely matches. If one
@@ -149,17 +149,17 @@ and `check`, and show the updated report before posting.
 Only after the user confirms, file it:
 
 ```sh
-gh issue create --repo Igloczek/lovelace-better-xiaomi-vacuum-map-card \
+gh issue create --repo rohankapoorcom/lovelace-vacuum-station-card \
   --title "<title printed by render>" --body-file /tmp/vacuum-report/issue.md
 # duplicate or a human issue you were pointed at:
-gh issue comment <number> --repo Igloczek/lovelace-better-xiaomi-vacuum-map-card --body-file /tmp/vacuum-report/issue.md
+gh issue comment <number> --repo rohankapoorcom/lovelace-vacuum-station-card --body-file /tmp/vacuum-report/issue.md
 ```
 
 The workflow labels a valid report `agent-report`; you cannot set labels yourself.
 
 If `gh` is not installed or not logged in (still after the user confirms), try in order: the user's
 logged-in browser if you control one; otherwise open
-`https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/new?template=agent_report.yml&title=<url-encoded title>&report=<url-encoded issue.md>`
+`https://github.com/rohankapoorcom/lovelace-vacuum-station-card/issues/new?template=agent_report.yml&title=<url-encoded title>&report=<url-encoded issue.md>`
 for the user, which needs one click on **Create**. If the URL would exceed 8,000 characters, ask the
 user to run `gh auth login` once instead.
 
@@ -172,7 +172,7 @@ When the user later points you at the issue ("the maintainer asked something"), 
 its comments, collect again if needed, show the drafted comment or updated report and wait for a
 yes, then post it. If the workflow commented that the report is incomplete, fix the fields it lists,
 show the updated report for confirmation, and edit the issue body with
-`gh issue edit <number> --repo Igloczek/lovelace-better-xiaomi-vacuum-map-card --body-file issue.md`.
+`gh issue edit <number> --repo rohankapoorcom/lovelace-vacuum-station-card --body-file issue.md`.
 
 ## Browser snapshot
 

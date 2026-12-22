@@ -56,7 +56,7 @@ Run this before opening a pull request. It is the same command the Build workflo
 ```sh
 scripts/verify            # format, docs links, type check, unit tests (incl. map-scale), lint, bundle
 scripts/verify --ci       # before a push: the above, offline HACS checks and the visual suite in CI's image (Docker)
-scripts/verify --changed  # while iterating: format, lint, type check, tests affected since origin/master
+scripts/verify --changed  # while iterating: format, lint, type check, tests affected since origin/main
 ```
 
 The individual steps are `npm run format:check`, `npm run check:docs`, `npx tsc --noEmit`, `npm test`

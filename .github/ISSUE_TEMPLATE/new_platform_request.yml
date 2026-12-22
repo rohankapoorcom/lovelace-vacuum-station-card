@@ -1,5 +1,5 @@
 name: Request support for a new vacuum platform
-description: Request support for a new vacuum platform in Better Xiaomi Vacuum Map Card.
+description: Request support for a new vacuum platform in Vacuum Station Card.
 body:
   - type: markdown
     attributes:
@@ -10,7 +10,7 @@ body:
         as well belongs in the
         [upstream tracker](https://github.com/PiotrMachowski/lovelace-xiaomi-vacuum-map-card/issues).
         The fork only adds a template when a state/registry dump from a real instance can back it;
-        see [Adding a new platform](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/blob/master/CONTRIBUTING.md#adding-new-platform).
+        see [Adding a new platform](https://github.com/rohankapoorcom/lovelace-vacuum-station-card/blob/main/CONTRIBUTING.md#adding-new-platform).
   - type: input
     validations:
       required: true

@@ -23,7 +23,7 @@ You do not need to know YAML, find log files or open developer tools.
 Copy it, and replace the last line with your problem:
 
 ```text
-Read https://raw.githubusercontent.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/master/.agents/skills/report-problem/SKILL.md
+Read https://raw.githubusercontent.com/rohankapoorcom/lovelace-vacuum-station-card/main/.agents/skills/report-problem/SKILL.md
 and follow it to report this problem with my vacuum map card:
 
 <describe what is wrong, e.g. "the room outlines are shifted after I rotate the map">
@@ -59,7 +59,7 @@ version rather than a bug, it tells you how to fix it instead of filing anything
 You will get a GitHub notification. Give your agent the issue link:
 
 ```text
-Read https://raw.githubusercontent.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/master/.agents/skills/report-problem/SKILL.md
+Read https://raw.githubusercontent.com/rohankapoorcom/lovelace-vacuum-station-card/main/.agents/skills/report-problem/SKILL.md
 and answer the maintainer's questions on <issue link>.
 ```
 
@@ -86,7 +86,7 @@ the agent's judgement.
 
 ## No agent?
 
-Use the [bug form](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/new?template=bug_report.yml).
+Use the [bug form](https://github.com/rohankapoorcom/lovelace-vacuum-station-card/issues/new?template=bug_report.yml).
 It asks for the card and Home Assistant versions, the vacuum integration, the card configuration
 and the browser console errors. Hand-written reports take longer to reproduce, so the triage
 agent may ask for missing details or suggest an agent report.

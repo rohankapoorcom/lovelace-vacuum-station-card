@@ -2,14 +2,14 @@
 
 The shared playbook ([`.agent/oss/topics/triage.md`](../.agent/oss/topics/triage.md), with
 `comms.md`, `issue-ledger.md` and `programs/issue.md`) decides how issues are handled and answered.
-This file adds only what is specific to Better Xiaomi Vacuum Map Card.
+This file adds only what is specific to Vacuum Station Card.
 
 ## Docs
 
 - User docs: `README.md`, `docs/configuration.md`, `docs/platforms.md`, `docs/templates/`,
   `docs/report-a-problem.md`, and the generated [`docs/FAQ.md`](../docs/FAQ.md).
 - Released changes: `CHANGELOG.md`; fork-only behaviour: `FORK.md`; plans: `ROADMAP.md`.
-- Releases: `gh release list -R Igloczek/lovelace-better-xiaomi-vacuum-map-card` (a version a user
+- Releases: `gh release list -R rohankapoorcom/lovelace-vacuum-station-card` (a version a user
   names may not exist).
 
 ## Scope

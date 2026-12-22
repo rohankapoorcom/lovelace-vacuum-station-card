@@ -18,7 +18,7 @@ const path = require("path");
 
 const root = path.resolve(__dirname, "..");
 const repoUrl =
-    /^https?:\/\/github\.com\/Igloczek\/(?:lovelace-better-xiaomi-vacuum-map-card|lovelace-xiaomi-vacuum-map-card)\/(?:blob|tree|raw)\/(?:master|main)\/(.+)$/;
+    /^https?:\/\/github\.com\/(?:Igloczek\/(?:lovelace-better-xiaomi-vacuum-map-card|lovelace-xiaomi-vacuum-map-card)|rohankapoorcom\/lovelace-vacuum-station-card)\/(?:blob|tree|raw)\/(?:master|main)\/(.+)$/;
 const external = /^(?:https?:)?\/\//i;
 
 function walk(directory) {

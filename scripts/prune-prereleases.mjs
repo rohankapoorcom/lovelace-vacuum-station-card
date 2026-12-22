@@ -20,7 +20,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const DEFAULT_REPO = "Igloczek/lovelace-better-xiaomi-vacuum-map-card";
+const DEFAULT_REPO = "rohankapoorcom/lovelace-vacuum-station-card";
 const STABLE = /^v(\d+)\.(\d+)\.(\d+)$/;
 const PRERELEASE = /^v(\d+)\.(\d+)\.(\d+)-(alpha|beta)\.(\d+)(?:\.(\d+))?$/;
 

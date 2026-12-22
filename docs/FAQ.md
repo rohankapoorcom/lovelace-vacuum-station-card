@@ -20,9 +20,9 @@ repeating the steps.
 
 ## How to update
 
-Home Assistant 2026.11 and later: the card's update entity in [Settings → Updates](https://my.home-assistant.io/redirect/updates/), or the card's page in the [Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Igloczek&repository=lovelace-better-xiaomi-vacuum-map-card&category=plugin). Older Home Assistant: the card in [HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=Igloczek&repository=lovelace-better-xiaomi-vacuum-map-card&category=plugin) → Update. Then reload the browser.
+Home Assistant 2026.11 and later: the card's update entity in [Settings → Updates](https://my.home-assistant.io/redirect/updates/), or the card's page in the [Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=rohankapoorcom&repository=lovelace-vacuum-station-card&category=plugin). Older Home Assistant: the card in [HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=rohankapoorcom&repository=lovelace-vacuum-station-card&category=plugin) → Update. Then reload the browser.
 
-Every release and what changed in it: [releases](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/releases).
+Every release and what changed in it: [releases](https://github.com/rohankapoorcom/lovelace-vacuum-station-card/releases).
 
 ## Install a test build
 
@@ -32,11 +32,11 @@ are temporary: they are deleted once the fix ships in a stable release.
 
 In Home Assistant open the card in the Marketplace (HACS on Home Assistant before 2026.11), then ⋮ → **Install another version** → pick the version named in the issue (for example `v1.24.0-alpha.42.1`), and reload the browser. Later test builds are installed the same way; they never show up as updates.
 
-If you added the card by hand as a dashboard resource instead, download `xiaomi-vacuum-map-card.js` from that version's release page, replace the file your existing resource points to (never add a second resource), and reload the browser.
+If you added the card by hand as a dashboard resource instead, download `vacuum-station-card.js` from that version's release page, replace the file your existing resource points to (never add a second resource), and reload the browser.
 
 ## Go back to a previous version
 
-The same as a test build: ⋮ → **Install another version** → pick the [latest stable release](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/releases/latest) (or an older one), then reload the browser. For a card added by hand as a dashboard resource, put that release's `xiaomi-vacuum-map-card.js` back in place of the file your resource points to.
+The same as a test build: ⋮ → **Install another version** → pick the [latest stable release](https://github.com/rohankapoorcom/lovelace-vacuum-station-card/releases/latest) (or an older one), then reload the browser. For a card added by hand as a dashboard resource, put that release's `vacuum-station-card.js` back in place of the file your resource points to.
 
 ## What to attach to a bug report
 
@@ -48,9 +48,9 @@ Remove passwords, tokens and other private data before you attach anything.
 
 ## How to report a bug
 
-1. Update to the [latest release](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/releases/latest) and check the problem is
+1. Update to the [latest release](https://github.com/rohankapoorcom/lovelace-vacuum-station-card/releases/latest) and check the problem is
    still there.
-2. Search the [open issues](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues): if yours is there, add what's
+2. Search the [open issues](https://github.com/rohankapoorcom/lovelace-vacuum-station-card/issues): if yours is there, add what's
    different about your case to it.
 3. Open one issue per problem, with what you did, what you expected, what happened instead, your
    versions, and [what to attach](#what-to-attach-to-a-bug-report).

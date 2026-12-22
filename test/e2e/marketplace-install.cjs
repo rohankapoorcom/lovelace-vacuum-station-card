@@ -11,8 +11,8 @@
 const { haUrl, freshAccessToken, connectWebSocket, describeInstance } = require("./support/harness.cjs");
 
 const BASE = haUrl();
-const REPO_URL = "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card";
-const REPO_NAME = "Igloczek/lovelace-better-xiaomi-vacuum-map-card";
+const REPO_URL = "https://github.com/rohankapoorcom/lovelace-vacuum-station-card";
+const REPO_NAME = "rohankapoorcom/lovelace-vacuum-station-card";
 
 async function socket() {
     const token = await freshAccessToken({ base: BASE });
@@ -66,7 +66,7 @@ async function main() {
 
     // Verify through the same URL a browser uses, so the check works against an instance mounted
     // from another checkout or on another host.
-    const assetUrl = `${BASE}/local/community/lovelace-better-xiaomi-vacuum-map-card/vacuum-station-card.js`;
+    const assetUrl = `${BASE}/local/community/lovelace-vacuum-station-card/vacuum-station-card.js`;
     let bytes = 0;
     for (let attempt = 0; attempt < 180; attempt++) {
         const response = await fetch(assetUrl);
@@ -86,7 +86,7 @@ async function main() {
     console.log(`marketplace reports installed=${after?.installed} version=${after?.installed_version}`);
 
     const resources = await ws.send("lovelace/resources");
-    const resource = resources.find(entry => entry.url.includes("lovelace-better-xiaomi-vacuum-map-card"));
+    const resource = resources.find(entry => entry.url.includes("lovelace-vacuum-station-card"));
     if (!resource) throw new Error("no Lovelace resource was registered for the installed card");
     console.log(`lovelace resource: ${resource.url} (type ${resource.type})`);
     ws.close();

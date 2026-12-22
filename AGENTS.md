@@ -1,7 +1,7 @@
 # Agent guide
 
-Better Xiaomi Vacuum Map Card: a TypeScript/Lit Home Assistant card, Igloczek's fork of
-`PiotrMachowski/lovelace-xiaomi-vacuum-map-card`.
+Vacuum Station Card: a TypeScript/Lit Home Assistant card, a fork of
+`Igloczek/lovelace-better-xiaomi-vacuum-map-card`.
 
 **The shared playbook in [`.agent/oss/`](.agent/oss/README.md) wins on everything it covers**
 (autonomy, council, issues, comms, alphas, releases, pruning, closing, security, memory). Never edit
@@ -20,14 +20,14 @@ Search them before guessing (`memory_search`); add notes in the same pull reques
   real-browser reliability (WebKit: Safari and the Home Assistant iOS/macOS apps), then low friction.
 - The API (council required): configuration keys, shapes, values and defaults; template variables;
   events; element names (`custom:better-xiaomi-vacuum-map-card`, alias `custom:xiaomi-vacuum-map-card`);
-  service call schemas; the agent-report format; the release asset name `xiaomi-vacuum-map-card.js`.
+  service call schemas; the agent-report format; the release asset name `vacuum-station-card.js`.
 - Feedback for a card action shows on the control that started it, never only in a toast; busy and
   result states, accessible, no fixed waits (`.agent/knowledge/card-action-feedback.md`).
 
 ## Fork and upstream
 
 - **Upstream is read-only**: never push, open issues or PRs, comment, react or trigger anything on
-  it. Every `gh pr|run|issue|release` passes `-R Igloczek/lovelace-better-xiaomi-vacuum-map-card`.
+  it. Every `gh pr|run|issue|release` passes `-R rohankapoorcom/lovelace-vacuum-station-card`.
 - Fork-only behaviour is listed in `FORK.md`; add every intentional difference there. Syncing:
   [`.agents/skills/sync-upstream/SKILL.md`](.agents/skills/sync-upstream/SKILL.md) and its
   fork-differences checklist; never delete a fork test, `FORK.md` row or doc anchor to make an import pass.

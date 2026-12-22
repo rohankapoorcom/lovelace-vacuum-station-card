@@ -1,26 +1,25 @@
-name: Report an issue with Better Xiaomi Vacuum Map Card
-description: Report a bug in Better Xiaomi Vacuum Map Card (this fork).
+name: Report an issue with Vacuum Station Card
+description: Report a bug in Vacuum Station Card (this fork).
 body:
   - type: markdown
     attributes:
       value: |
         **Faster: let an AI agent report it.** Describe the problem to your agent and it collects
         the details, removes private data and files the report for you; agent reports are handled
-        first. See [Report a problem](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/blob/master/docs/report-a-problem.md).
+        first. See [Report a problem](https://github.com/rohankapoorcom/lovelace-vacuum-station-card/blob/main/docs/report-a-problem.md).
 
-        This issue form is for bugs in **Better Xiaomi Vacuum Map Card**, the fork, reported by hand.
+        This issue form is for bugs in **Vacuum Station Card**, the fork, reported by hand.
 
         This is the fork's tracker; file fork bugs and fork regressions here. If the same
         configuration also fails with the upstream release, report it in the
         [upstream tracker](https://github.com/PiotrMachowski/lovelace-xiaomi-vacuum-map-card/issues)
-        too. The element is `custom:better-xiaomi-vacuum-map-card` (the old
-        `custom:xiaomi-vacuum-map-card` works while the original card is not installed) and the
-        asset is still `xiaomi-vacuum-map-card.js`, so include which build you run below.
+        too. The element is `custom:vacuum-station-card` and the asset is
+        `vacuum-station-card.js`, so include which build you run below.
 
         Configuration options are in
-        [docs/configuration.md](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/blob/master/docs/configuration.md);
+        [docs/configuration.md](https://github.com/rohankapoorcom/lovelace-vacuum-station-card/blob/main/docs/configuration.md);
         platform setup is in
-        [docs/platforms.md](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/blob/master/docs/platforms.md).
+        [docs/platforms.md](https://github.com/rohankapoorcom/lovelace-vacuum-station-card/blob/main/docs/platforms.md).
 
         Questions and feature requests have their own form.
   - type: checkboxes
@@ -56,7 +55,7 @@ body:
         upstream release. Reporting both makes the difference between a fork regression and an
         upstream bug.
       options:
-        - Better Xiaomi Vacuum Map Card (this fork)
+        - Vacuum Station Card (this fork)
         - Upstream Xiaomi Vacuum Map Card
         - Both
   - type: input

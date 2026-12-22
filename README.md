@@ -38,9 +38,9 @@ The inherited map card remains part of the **Better** family for Home Assistant 
   this card keeps working without changes. First release:
   [v0.1.0](https://github.com/Igloczek/better-xiaomi-cloud-map-extractor/releases/tag/v0.1.0).
 
-[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Igloczek&repository=lovelace-better-xiaomi-vacuum-map-card&category=plugin)
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=rohankapoorcom&repository=lovelace-vacuum-station-card&category=plugin)
 
-[![Better Xiaomi Vacuum Map Card: selecting rooms, zooming and rotating the map, drawing a zone, Pin & Go, a path and switching floors](docs/media/demo.webp)](docs/media/demo.mp4)
+[![Vacuum Station Card: selecting rooms, zooming and rotating the map, drawing a zone, Pin & Go, a path and switching floors](docs/media/demo.webp)](docs/media/demo.mp4)
 
 ## Why it's better
 
@@ -60,7 +60,7 @@ Compared with the original [Xiaomi Vacuum Map Card](https://github.com/PiotrMach
 
 Its own card type, upstream-compatible YAML: [switching takes a minute](#coming-from-xiaomi-vacuum-map-card).
 
-<a href="https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/releases">
+<a href="https://github.com/rohankapoorcom/lovelace-vacuum-station-card/releases">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/installs-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/media/installs-light.svg">
@@ -147,17 +147,18 @@ Its own card type, upstream-compatible YAML: [switching takes a minute](#coming-
 
 ## Install
 
-[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Igloczek&repository=lovelace-better-xiaomi-vacuum-map-card&category=plugin)
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=rohankapoorcom&repository=lovelace-vacuum-station-card&category=plugin)
 
-The button opens **Better Xiaomi Vacuum Map Card** in the Marketplace (Home Assistant 2026.11 and
+The button opens **Vacuum Station Card** in the Marketplace (Home Assistant 2026.11 and
 newer) or in HACS (older versions). If it doesn't open, search for it in the catalog using the
-steps below.
+steps below. Until this repository is in the default catalog, add
+`https://github.com/rohankapoorcom/lovelace-vacuum-station-card` as a custom repository.
 
 <details>
 <summary><b>Marketplace</b> (Home Assistant 2026.11 and newer)</summary>
 
 1. Open **Settings → Marketplace** and accept the first-run warning if prompted.
-2. Search for **Better Xiaomi Vacuum Map Card** and install it.
+2. Search for **Vacuum Station Card** and install it.
 3. Reload the browser. Marketplace registers the dashboard resource for you.
 
 Upgrading Home Assistant from a HACS install migrates its entries and resources automatically.
@@ -166,18 +167,18 @@ Upgrading Home Assistant from a HACS install migrates its entries and resources 
 <details>
 <summary><b>HACS</b> (older Home Assistant)</summary>
 
-1. Open **HACS** and search for **Better Xiaomi Vacuum Map Card**.
+1. Open **HACS** and search for **Vacuum Station Card**.
 2. Install it, then reload the browser.
 </details>
 
 <details>
 <summary><b>Manual</b></summary>
 
-1. Download `xiaomi-vacuum-map-card.js` from the
-   [latest release](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/releases/latest).
-2. Save it to `<config>/www/`, for example `/config/www/xiaomi-vacuum-map-card.js`.
+1. Download `vacuum-station-card.js` from the
+   [latest release](https://github.com/rohankapoorcom/lovelace-vacuum-station-card/releases/latest).
+2. Save it to `<config>/www/`, for example `/config/www/vacuum-station-card.js`.
 3. Add it to your [dashboard resources](https://my.home-assistant.io/redirect/lovelace_resources/)
-   as `/local/xiaomi-vacuum-map-card.js`, type **JavaScript module**.
+   as `/local/vacuum-station-card.js`, type **JavaScript module**.
 4. Restart Home Assistant if you had to create the `www` folder, then reload the browser.
 </details>
 
@@ -185,17 +186,19 @@ Keep a single resource entry for the card. Two entries for the same file load it
 
 ## Quick start
 
-Add a card to a dashboard, search for **Better Xiaomi Vacuum Map Card**, and pick your vacuum and
-map in the editor. The same card in YAML:
+Add a card to a dashboard, search for **Vacuum Station Card**, and configure the robots. The
+station configuration is in [docs/station.md](docs/station.md). A minimal card in YAML:
 
 ```yaml
-type: custom:better-xiaomi-vacuum-map-card
-entity: vacuum.robot
-vacuum_platform: Roborock
-map_source:
-  camera: image.robot_map
-calibration_source:
-  camera: true
+type: custom:vacuum-station-card
+robots:
+  - name: Robot
+    entity: vacuum.robot
+    vacuum_platform: Roborock
+    map_source:
+      camera: image.robot_map
+    calibration_source:
+      camera: true
 ```
 
 Use your own entity IDs, and set `vacuum_platform` to your integration from
@@ -241,7 +244,7 @@ needed to reproduce the bug.
 Give your agent (Claude Code, Codex, Cursor or similar) this instruction, with your problem at the end:
 
 ```text
-Read https://raw.githubusercontent.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/master/.agents/skills/report-problem/SKILL.md
+Read https://raw.githubusercontent.com/rohankapoorcom/lovelace-vacuum-station-card/main/.agents/skills/report-problem/SKILL.md
 and follow it to report this problem with my vacuum map card:
 
 <what is wrong, e.g. "the room outlines are shifted after I rotate the map">
@@ -250,7 +253,7 @@ and follow it to report this problem with my vacuum map card:
 It asks once for a temporary Home Assistant token and only reads. It never publishes secrets,
 network addresses, device names or the map image. The [step-by-step guide](docs/report-a-problem.md)
 covers the token, what the report contains, and follow-up questions. No agent? Use the
-[bug form](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/new?template=bug_report.yml).
+[bug form](https://github.com/rohankapoorcom/lovelace-vacuum-station-card/issues/new?template=bug_report.yml).
 
 Map camera problems (a missing or wrong map image) belong to the camera's integration, e.g.
 [Better Xiaomi Cloud Map Extractor](https://github.com/Igloczek/better-xiaomi-cloud-map-extractor/issues).
@@ -269,14 +272,15 @@ This card started as a fork of
 and keeps the same YAML: entity IDs, map sources, calibration, modes, tiles and icons all work
 unchanged. Only the card type is different, and both cards can be installed at the same time.
 
-The card registers `custom:better-xiaomi-vacuum-map-card`, so it lives next to the original instead
-of replacing it. To move an existing dashboard over, change the type on each card:
+The published card type is `custom:vacuum-station-card`. The map engine inside it still registers
+`custom:better-xiaomi-vacuum-map-card`, so it can live next to the original map card. To move an
+existing dashboard over, change the type on each card:
 
 ```yaml
 # before
 type: custom:xiaomi-vacuum-map-card
 # after
-type: custom:better-xiaomi-vacuum-map-card
+type: custom:vacuum-station-card
 ```
 
 ### Migrating from `custom:xiaomi-vacuum-map-card`
@@ -287,7 +291,7 @@ decision looks at what the dashboard's resources did, not at their file names, s
 row an upgrade from the original repository's path leaves behind does not matter. It stops
 answering to the old name as soon as the original card registers it, because the original must keep
 its own element name. A dashboard that should keep working next to the original card needs the new
-type. The card picker, the editor and `type: custom:better-xiaomi-vacuum-map-card` in new YAML use
+type. The card picker, the editor and `type: custom:vacuum-station-card` in new YAML use
 the new name.
 
 Adding the original card as a resource in a running session needs a page reload, and with both

@@ -16,6 +16,7 @@ on:
       - reopened
       - labeled
     branches:
+      - main
       - master
 
 permissions:
