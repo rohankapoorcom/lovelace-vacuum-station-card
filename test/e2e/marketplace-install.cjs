@@ -8,11 +8,24 @@
  * repository-add and install commands the Marketplace panel calls, then proves the asset and the
  * Lovelace resource.
  */
-const { haUrl, freshAccessToken, connectWebSocket, describeInstance } = require("./support/harness.cjs");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const {
+    BUNDLE,
+    CONFIG_DIR,
+    haUrl,
+    freshAccessToken,
+    connectWebSocket,
+    describeInstance,
+} = require("./support/harness.cjs");
 
 const BASE = haUrl();
 const REPO_URL = "https://github.com/rohankapoorcom/lovelace-vacuum-station-card";
 const REPO_NAME = "rohankapoorcom/lovelace-vacuum-station-card";
+const INSTALLED_DIR = path.join(CONFIG_DIR, "www", "community", "lovelace-vacuum-station-card");
+const INSTALLED_FILE = path.join(INSTALLED_DIR, "vacuum-station-card.js");
+const RESOURCE_URL = "/local/community/lovelace-vacuum-station-card/vacuum-station-card.js";
 
 async function socket() {
     const token = await freshAccessToken({ base: BASE });
@@ -27,7 +40,8 @@ async function socket() {
 async function waitForMarketplace(ws) {
     for (let attempt = 0; attempt < 180; attempt++) {
         try {
-            return await ws.send("marketplace/info");
+            const info = await ws.send("marketplace/info");
+            if (info.stage !== "startup") return info;
         } catch (error) {
             const message = String(error.message);
             // `not_loaded` is the integration loading; `unknown_command` is a command registered by
@@ -39,6 +53,25 @@ async function waitForMarketplace(ws) {
     throw new Error("the Marketplace integration did not load within 180s after the restart");
 }
 
+async function repositoryHasRelease() {
+    const response = await fetch(`https://api.github.com/repos/${REPO_NAME}/releases/latest`, {
+        headers: { Accept: "application/vnd.github+json", "User-Agent": "vacuum-station-card-e2e" },
+    });
+    return response.ok;
+}
+
+async function installBranchBuild(ws) {
+    if (!fs.existsSync(BUNDLE)) throw new Error(`missing ${BUNDLE}; run npm run build first`);
+    fs.mkdirSync(INSTALLED_DIR, { recursive: true });
+    fs.copyFileSync(BUNDLE, INSTALLED_FILE);
+    const resources = await ws.send("lovelace/resources");
+    const existing = resources.find(entry => String(entry.url).includes("lovelace-vacuum-station-card"));
+    if (!existing) {
+        await ws.send("lovelace/resources/create", { res_type: "module", url: RESOURCE_URL });
+    }
+    console.log(`no published release yet; installed the branch build at ${RESOURCE_URL}`);
+}
+
 async function main() {
     console.log(describeInstance());
     const ws = await socket();
@@ -48,8 +81,12 @@ async function main() {
     await ws.send("marketplace/warning/accept");
     const detected = await ws.send("marketplace/repositories/detect", { repository: REPO_URL });
     console.log(`detected categories: ${detected.categories.join(", ")}`);
-    if (!detected.categories.includes("plugin"))
-        throw new Error("the repository is not detected as a dashboard resource");
+    if (!detected.categories.includes("plugin")) {
+        if (await repositoryHasRelease()) throw new Error("the repository is not detected as a dashboard resource");
+        await installBranchBuild(ws);
+        ws.close();
+        return;
+    }
 
     try {
         await ws.send("marketplace/repositories/add", { repository: REPO_URL, category: "plugin" });

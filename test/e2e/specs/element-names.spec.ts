@@ -35,7 +35,7 @@ import { login, shot, waitForCard, waitForHaReady, wsSend } from "./helpers";
  * upstream bundle; the timing test covers the fork not waiting on its own bundle.
  */
 
-const FORK_MARKER = "lovelace-better-xiaomi-vacuum-map-card";
+const FORK_MARKER = "lovelace-vacuum-station-card";
 const FORK_TAG = "better-xiaomi-vacuum-map-card";
 const FORK_EDITOR_TAG = "better-xiaomi-vacuum-map-card-editor";
 const LEGACY_TAG = "xiaomi-vacuum-map-card";
@@ -75,8 +75,8 @@ type UpstreamInstall = (typeof UPSTREAM_INSTALLS)[number];
 /** The fork's own Marketplace folder, created before the rename: upstream's path word for word. */
 const OLD_PATH_URL = "/local/community/lovelace-xiaomi-vacuum-map-card/xiaomi-vacuum-map-card.js";
 const OLD_PATH_FILE = UPSTREAM_INSTALLS[0].file;
-const INSTALLED_URL = "/local/community/lovelace-better-xiaomi-vacuum-map-card/vacuum-station-card.js";
-const INSTALLED_FILE = path.join(WWW, "community", "lovelace-better-xiaomi-vacuum-map-card", "vacuum-station-card.js");
+const INSTALLED_URL = "/local/community/lovelace-vacuum-station-card/vacuum-station-card.js";
+const INSTALLED_FILE = path.join(WWW, "community", "lovelace-vacuum-station-card", "vacuum-station-card.js");
 const BUILT_FILE = path.join(__dirname, "..", "..", "..", "dist", "vacuum-station-card.js");
 
 /** The path of a resource URL without its cache-buster: what the page reports for a loaded script. */

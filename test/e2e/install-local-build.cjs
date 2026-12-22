@@ -25,13 +25,7 @@ const {
     describeInstance,
 } = require("./support/harness.cjs");
 
-const INSTALLED = path.join(
-    CONFIG_DIR,
-    "www",
-    "community",
-    "lovelace-better-xiaomi-vacuum-map-card",
-    "vacuum-station-card.js",
-);
+const INSTALLED = path.join(CONFIG_DIR, "www", "community", "lovelace-vacuum-station-card", "vacuum-station-card.js");
 
 function install() {
     if (!fs.existsSync(BUNDLE)) throw new Error(`missing ${BUNDLE}; run npm run build first`);
@@ -63,7 +57,7 @@ async function main() {
     const token = await freshAccessToken();
     const ws = await connectWebSocket(token);
     const resources = await ws.send("lovelace/resources");
-    const resource = resources.find(entry => entry.url.includes("lovelace-better-xiaomi-vacuum-map-card"));
+    const resource = resources.find(entry => entry.url.includes("lovelace-vacuum-station-card"));
     if (!resource) throw new Error("no installed card resource; run marketplace-install.cjs first");
     const base = resource.url.split("?")[0];
     const version = Date.now().toString(36);

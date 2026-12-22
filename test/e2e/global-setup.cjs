@@ -65,7 +65,7 @@ module.exports = async () => {
 
         const resources = await ws.send("lovelace/resources");
         const resource = Array.isArray(resources)
-            ? resources.find(entry => String(entry.url).includes("better-xiaomi-vacuum-map-card"))
+            ? resources.find(entry => String(entry.url).includes("lovelace-vacuum-station-card"))
             : undefined;
         if (!resource) {
             throw new Error(
