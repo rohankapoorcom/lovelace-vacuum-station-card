@@ -109,7 +109,9 @@ function composeProject() {
     if (process.env.COMPOSE_PROJECT_NAME) {
         return { name: sanitizeProjectName(process.env.COMPOSE_PROJECT_NAME), source: "COMPOSE_PROJECT_NAME" };
     }
-    if (process.env.E2E_CONTAINER) {
+    // Children inherit the resolved default container name. That is not a custom instance, so the
+    // default port keeps compose's own project. A renamed container still names its own project.
+    if (process.env.E2E_CONTAINER && process.env.E2E_CONTAINER !== DEFAULT_CONTAINER) {
         return { name: sanitizeProjectName(process.env.E2E_CONTAINER), source: "E2E_CONTAINER" };
     }
     if (portIsCustom()) {
