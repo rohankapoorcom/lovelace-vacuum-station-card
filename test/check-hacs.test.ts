@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it } from "vitest";
  * a push. It reads the tree around itself, so each case copies it into a scratch repository.
  */
 const SCRIPT = path.resolve(__dirname, "../scripts/check-hacs.cjs");
-const MANIFEST = { name: "Better Xiaomi Vacuum Map Card", filename: "xiaomi-vacuum-map-card.js", render_readme: true };
+const MANIFEST = { name: "Vacuum Station Card", filename: "vacuum-station-card.js", render_readme: true };
 const README = "# Card\n\n![Demo](docs/media/demo.gif)\n";
 
 const scratch: string[] = [];
@@ -79,7 +79,7 @@ describe("scripts/check-hacs.cjs", () => {
         [
             "a filename the release does not upload",
             { "hacs.json": JSON.stringify({ ...MANIFEST, filename: "card.js" }) },
-            `hacsjson: 'filename' is "card.js", but the build and the release upload xiaomi-vacuum-map-card.js`,
+            `hacsjson: 'filename' is "card.js", but the build and the release upload vacuum-station-card.js`,
         ],
         ["no README", { "README.md": null }, "information: the repository has no information file (README.md)"],
         [

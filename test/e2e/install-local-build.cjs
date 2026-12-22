@@ -6,7 +6,7 @@
  * from the repository URL. Behaviour tests, however, must run against the code in this checkout, not
  * the last release, otherwise a pull request can never be proven before it is released.
  *
- * This copies `dist/xiaomi-vacuum-map-card.js` over the installed file, removes the installer's
+ * This copies `dist/vacuum-station-card.js` over the installed file, removes the installer's
  * pre-compressed `.gz`/`.br` siblings (Home Assistant's static handler serves them in preference to
  * the plain file, so a stale one would keep the released bundle in front of the specs), checks the
  * copy byte for byte, and gives the Lovelace resource a fresh cache-buster so the browser loads the
@@ -30,7 +30,7 @@ const INSTALLED = path.join(
     "www",
     "community",
     "lovelace-better-xiaomi-vacuum-map-card",
-    "xiaomi-vacuum-map-card.js",
+    "vacuum-station-card.js",
 );
 
 function install() {

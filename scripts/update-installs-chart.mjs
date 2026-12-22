@@ -13,7 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const DEFAULT_REPO = "Igloczek/lovelace-better-xiaomi-vacuum-map-card";
-const DEFAULT_ASSET = "xiaomi-vacuum-map-card.js";
+const DEFAULT_ASSET = "vacuum-station-card.js";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const PALETTES = {

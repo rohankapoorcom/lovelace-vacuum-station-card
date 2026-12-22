@@ -1,19 +1,36 @@
-# Better Xiaomi Vacuum Map Card
+# Vacuum Station Card
 
-[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/default)
-[![Latest release](https://img.shields.io/github/v/release/Igloczek/lovelace-better-xiaomi-vacuum-map-card)](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/releases/latest)
-[![Build](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/actions/workflows/build.yml/badge.svg)](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/rohankapoorcom/lovelace-vacuum-station-card)](https://github.com/rohankapoorcom/lovelace-vacuum-station-card/releases/latest)
+[![Build](https://github.com/rohankapoorcom/lovelace-vacuum-station-card/actions/workflows/build.yml/badge.svg)](https://github.com/rohankapoorcom/lovelace-vacuum-station-card/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-A Home Assistant dashboard card that puts your robot vacuum's live map on screen and turns it into
-the remote. Tap rooms to clean them, draw a zone, send the robot to a spot, and watch it move,
-with the vacuum's status and controls around the map.
+A Home Assistant dashboard card for one or more robot vacuums. It keeps the live map engine and
+adds a station column, dock actions, Care, and Mode / Fan / Water controls. The `robots` list
+accepts any number of robots. Only the selected robot's map is mounted.
 
-It works with Xiaomi, Roborock, Dreame, Viomi, Valetudo, Neato, Roomba, Ecovacs, Wyze and more.
+This repository is a **fork of a fork**. The map card started as Piotr Machowski's Xiaomi Vacuum
+Map Card, was forked and maintained as Better Xiaomi Vacuum Map Card, and this repository forks
+that second card to add the station view.
 
-Part of the **Better** family for Home Assistant vacuums, maintained together and built test-first:
+## Lineage
 
-- **Better Xiaomi Vacuum Map Card** (this repository): the map and controls on your dashboard.
+| Generation | Repository | What it is |
+| --- | --- | --- |
+| Original | [PiotrMachowski/lovelace-xiaomi-vacuum-map-card](https://github.com/PiotrMachowski/lovelace-xiaomi-vacuum-map-card) | Xiaomi Vacuum Map Card, the first Lovelace map card for these robots. |
+| First fork | [Igloczek/lovelace-better-xiaomi-vacuum-map-card](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card) | Better Xiaomi Vacuum Map Card. Adds automatic room outlines, remembered zoom and rotation, throttled map reloads, and horizontal layout. |
+| This fork | [rohankapoorcom/lovelace-vacuum-station-card](https://github.com/rohankapoorcom/lovelace-vacuum-station-card) | Vacuum Station Card. Keeps the Better map engine and adds the station, dock, Care, and multi-robot strip. |
+
+Install this repository as a HACS custom repository. The release asset is
+`vacuum-station-card.js`, and the dashboard type is `custom:vacuum-station-card`. Configuration
+for the station view is in [docs/station.md](docs/station.md).
+
+The map card still works with Xiaomi, Roborock, Dreame, Viomi, and the other platforms the Better
+card already supports.
+
+The inherited map card remains part of the **Better** family for Home Assistant vacuums:
+
+- **[Better Xiaomi Vacuum Map Card](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card)**:
+  the map engine this station card forks.
 - **[Better Xiaomi Cloud Map Extractor](https://github.com/Igloczek/better-xiaomi-cloud-map-extractor)**:
   the live map image and room data for Xiaomi, Roborock, Viomi, Dreame, Roidmi and Ijai vacuums
   from the Xiaomi cloud. It is a fork of Piotr Machowski's original that keeps the cloud session
@@ -295,10 +312,18 @@ A few defaults differ, and each can be switched back:
 
 ## Credits and license
 
+This repository is a fork of a fork. See [Lineage](#lineage).
+
 Created by Piotr Machowski as
 [Xiaomi Vacuum Map Card](https://github.com/PiotrMachowski/lovelace-xiaomi-vacuum-map-card), with
 design and development by Bartosz Orczyk, Filip Schramm, Kamil Dryzek and Marek Trochimiak, and
-platform templates and translations from its contributors. Maintained by
-[Igloczek](https://github.com/Igloczek).
+platform templates and translations from its contributors.
 
-Released under the [MIT license](LICENSE).
+Forked and maintained as
+[Better Xiaomi Vacuum Map Card](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card)
+by [Igloczek](https://github.com/Igloczek).
+
+Forked again as Vacuum Station Card in
+[rohankapoorcom/lovelace-vacuum-station-card](https://github.com/rohankapoorcom/lovelace-vacuum-station-card).
+
+Released under the [MIT license](LICENSE). The original copyright notice stays in that file.

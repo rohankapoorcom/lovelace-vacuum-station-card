@@ -10,5 +10,6 @@ export default defineConfig({
         dir: "dist",
         format: "es",
         minify: true,
+        entryFileNames: "vacuum-station-card.js",
     },
 });

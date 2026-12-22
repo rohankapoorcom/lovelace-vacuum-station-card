@@ -1,7 +1,7 @@
 // Stamps the package version into the production bundle in place of the source placeholder.
 import { readFileSync, writeFileSync } from "node:fs";
 
-const file = "dist/xiaomi-vacuum-map-card.js";
+const file = "dist/vacuum-station-card.js";
 const placeholder = "@VACUUM_MAP_CARD_VERSION_PLACEHOLDER@";
 const { version } = JSON.parse(readFileSync("package.json", "utf8"));
 const bundle = readFileSync(file, "utf8");

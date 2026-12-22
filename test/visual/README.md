@@ -1,6 +1,6 @@
 # Visual regression harness
 
-Playwright renders the **built** `dist/xiaomi-vacuum-map-card.js` in Chromium against the committed
+Playwright renders the **built** `dist/vacuum-station-card.js` in Chromium against the committed
 synthetic fixture (`test/fixtures/synthetic/`) and compares screenshots. No Home Assistant frontend
 is involved: `index.html` plus `harness.js` mount the card element with a mock `hass`, and
 `server.cjs` serves the bundle, the fixture and the camera-proxy image path.

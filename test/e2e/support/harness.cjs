@@ -24,7 +24,7 @@ const AUTH_DIR = path.join(E2E_DIR, ".auth");
 const TOKEN_FILE = path.join(AUTH_DIR, "token.json");
 const ARTIFACTS = path.join(E2E_DIR, "artifacts");
 const CONFIG_DIR = path.join(E2E_DIR, "ha", "config");
-const BUNDLE = path.join(ROOT, "dist", "xiaomi-vacuum-map-card.js");
+const BUNDLE = path.join(ROOT, "dist", "vacuum-station-card.js");
 
 const USERNAME = process.env.E2E_HA_USER || "e2e";
 const PASSWORD = process.env.E2E_HA_PASSWORD || "e2e-password";

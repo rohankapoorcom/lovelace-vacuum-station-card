@@ -149,17 +149,19 @@ const CARD = {
 };
 
 async function main() {
-    const bundle = path.join(ROOT, "dist", "xiaomi-vacuum-map-card.js");
-    if (!fs.existsSync(bundle)) throw new Error("Run `npm run build` first: dist/xiaomi-vacuum-map-card.js is missing");
+    const bundle = path.join(ROOT, "dist", "vacuum-station-card.js");
+    if (!fs.existsSync(bundle)) throw new Error("Run `npm run build` first: dist/vacuum-station-card.js is missing");
     fs.mkdirSync(WWW, { recursive: true });
-    fs.copyFileSync(bundle, path.join(WWW, "xiaomi-vacuum-map-card.js"));
+    fs.copyFileSync(bundle, path.join(WWW, "vacuum-station-card.js"));
 
     const token = await authenticate(await waitForHomeAssistant());
     const ws = await connect(token);
 
-    const url = `/local/xiaomi-vacuum-map-card.js?v=${Date.now()}`;
+    const url = `/local/vacuum-station-card.js?v=${Date.now()}`;
     const resources = await ws.send("lovelace/resources");
-    for (const resource of resources.filter(entry => entry.url.includes("xiaomi-vacuum-map-card"))) {
+    for (const resource of resources.filter(
+        entry => entry.url.includes("xiaomi-vacuum-map-card") || entry.url.includes("vacuum-station-card"),
+    )) {
         await ws.send("lovelace/resources/delete", { resource_id: resource.id });
     }
     await ws.send("lovelace/resources/create", { res_type: "module", url });

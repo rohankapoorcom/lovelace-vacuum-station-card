@@ -66,7 +66,7 @@ async function main() {
 
     // Verify through the same URL a browser uses, so the check works against an instance mounted
     // from another checkout or on another host.
-    const assetUrl = `${BASE}/local/community/lovelace-better-xiaomi-vacuum-map-card/xiaomi-vacuum-map-card.js`;
+    const assetUrl = `${BASE}/local/community/lovelace-better-xiaomi-vacuum-map-card/vacuum-station-card.js`;
     let bytes = 0;
     for (let attempt = 0; attempt < 180; attempt++) {
         const response = await fetch(assetUrl);

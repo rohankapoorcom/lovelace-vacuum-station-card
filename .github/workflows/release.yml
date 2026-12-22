@@ -33,8 +33,8 @@ jobs:
 
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: dist/xiaomi-vacuum-map-card.js
-          asset_name: xiaomi-vacuum-map-card.js
+          file: dist/vacuum-station-card.js
+          asset_name: vacuum-station-card.js
           tag: ${{ github.ref }}
           overwrite: true
 

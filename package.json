@@ -1,7 +1,7 @@
 {
-    "name": "lovelace-better-xiaomi-vacuum-map-card",
+    "name": "lovelace-vacuum-station-card",
     "version": "1.0.0",
-    "description": "Better Xiaomi Vacuum Map Card",
+    "description": "Vacuum Station Card",
     "keywords": [
         "home-assistant",
         "homeassistant",
@@ -15,11 +15,11 @@
         "valetudo",
         "hacs"
     ],
-    "module": "xiaomi-vacuum-map-card.js",
-    "repository": "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card.git",
-    "homepage": "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card",
+    "module": "vacuum-station-card.js",
+    "repository": "https://github.com/rohankapoorcom/lovelace-vacuum-station-card.git",
+    "homepage": "https://github.com/rohankapoorcom/lovelace-vacuum-station-card",
     "bugs": {
-        "url": "https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues"
+        "url": "https://github.com/rohankapoorcom/lovelace-vacuum-station-card/issues"
     },
     "author": "Bartek Igielski <igloczek@gmail.com> (https://github.com/Igloczek)",
     "contributors": [

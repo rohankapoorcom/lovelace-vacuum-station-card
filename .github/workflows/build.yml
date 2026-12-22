@@ -31,5 +31,5 @@ jobs:
       - name: Archive built file
         uses: actions/upload-artifact@v7
         with:
-          name: xiaomi-vacuum-map-card
-          path: dist/xiaomi-vacuum-map-card.js
+          name: vacuum-station-card
+          path: dist/vacuum-station-card.js

@@ -12,7 +12,7 @@
 //
 // The rest reads repository settings or releases on GitHub and cannot run before a push:
 // archived, description, topics, issues enabled, the license's SPDX/OSI status and the release
-// asset (Validate HACS fails while the latest release has no xiaomi-vacuum-map-card.js).
+// asset (Validate HACS fails while the latest release has no vacuum-station-card.js).
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -67,7 +67,7 @@ if (manifest !== undefined) {
         }
         // The plugin category's file: the production bundle (rolldown.config.mjs) and the asset
         // release.yml uploads both use this name, and HACS looks for it in the release.
-        const bundle = "xiaomi-vacuum-map-card.js";
+        const bundle = "vacuum-station-card.js";
         if (manifest.filename !== bundle) {
             errors.push(
                 `hacsjson: 'filename' is ${JSON.stringify(manifest.filename)}, but the build and the release upload ${bundle}`,

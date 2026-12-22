@@ -161,7 +161,7 @@ Home Assistant 2026.11 ships the core **marketplace** integration and blocks the
 integration (`loader.py`: built into Home Assistant as the Marketplace); upgrading migrates an
 existing HACS install. `marketplace-install.cjs` therefore installs from the repository URL through
 Marketplace, and `install-local-build.cjs` then overlays the branch build so the behaviour specs test
-the pull request rather than the last release. It copies `dist/xiaomi-vacuum-map-card.js` over the
+the pull request rather than the last release. It copies `dist/vacuum-station-card.js` over the
 installed file, removes the installer's stale `.gz`/`.br` siblings (Home Assistant would serve them
 instead), checks the copy's SHA-256 and gives the resource a branch cache-buster. Global setup then
 verifies the bytes Home Assistant actually serves, so the overlay cannot be skipped silently.

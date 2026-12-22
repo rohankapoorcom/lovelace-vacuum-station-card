@@ -10,7 +10,7 @@ function release(tag: string, publishedAt: string, downloads: number, overrides:
         published_at: publishedAt,
         draft: false,
         prerelease: false,
-        assets: [{ name: "xiaomi-vacuum-map-card.js", download_count: downloads }],
+        assets: [{ name: "vacuum-station-card.js", download_count: downloads }],
         ...overrides,
     };
 }
@@ -43,7 +43,7 @@ describe("selectChartReleases", () => {
         const releases = [
             release("v1.0.0", "2026-11-10T00:00:00Z", 42, {
                 assets: [
-                    { name: "xiaomi-vacuum-map-card.js", download_count: 42 },
+                    { name: "vacuum-station-card.js", download_count: 42 },
                     { name: "source.zip", download_count: 500 },
                 ],
             }),
