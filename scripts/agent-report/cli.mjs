@@ -97,7 +97,9 @@ async function collect() {
         conn.close();
     }
     if (!raw.cards?.length)
-        fail("no custom:vacuum-station-card, custom:better-xiaomi-vacuum-map-card or custom:xiaomi-vacuum-map-card found in any dashboard.");
+        fail(
+            "no custom:vacuum-station-card, custom:better-xiaomi-vacuum-map-card or custom:xiaomi-vacuum-map-card found in any dashboard.",
+        );
     const cardVersion =
         args["card-version"] ?? raw.card_version ?? (await fetchCardVersion(baseUrl, token, raw.resources));
     const report = buildReport(raw, {
