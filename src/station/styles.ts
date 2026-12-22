@@ -107,6 +107,23 @@ export const stationStyles = css`
         display: flex;
         align-items: center;
         gap: 12px;
+        padding: 12px;
+    }
+
+    .station-identity .station-kicker {
+        font-size: 14px;
+    }
+
+    .station-identity .station-status-row {
+        font-size: 16px;
+    }
+
+    .station-identity .station-muted {
+        font-size: 13px;
+    }
+
+    .station-identity .station-battery-value ha-icon {
+        --mdc-icon-size: 20px;
     }
 
     .station-identity-copy {
@@ -378,6 +395,27 @@ export const stationStyles = css`
     .station-care {
         flex: 1 1 auto;
         overflow: auto;
+        padding: 14px;
+    }
+
+    .station-care .station-title {
+        font-size: 20px;
+        margin-bottom: 4px;
+    }
+
+    .station-care .station-care-row,
+    .station-care .station-status-row {
+        font-size: 16px;
+    }
+
+    .station-care .station-muted,
+    .station-care .station-due {
+        font-size: 14px;
+    }
+
+    .station-care .station-reset {
+        font-size: 14px;
+        min-height: 36px;
     }
 
     .station-map-pane.map-loading #map-image,
@@ -477,11 +515,11 @@ export const stationStyles = css`
     .station-care-list {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 12px;
     }
 
     .station-care-bar {
-        height: 6px;
+        height: 8px;
         border-radius: 999px;
         background: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
         overflow: hidden;
@@ -515,6 +553,14 @@ export const stationStyles = css`
 
         .station-panel {
             padding: 14px 12px;
+        }
+
+        .station-identity {
+            padding: 16px 14px;
+        }
+
+        .station-care {
+            padding: 16px;
         }
 
         .station-windows {
