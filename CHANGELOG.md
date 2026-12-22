@@ -4,8 +4,15 @@
 
 ### Added
 
-- Vacuum Station Card: station column, dock actions, Care, and a live map for one or more robots.
-- Robot tabs, map-mode controls on the map, and a phone layout that keeps Start above the dock tiles.
+- Vacuum Station Card (`custom:vacuum-station-card`): one or more robots, each with a station
+  column, dock actions, Care, and the live map.
+- Robot tabs switch the selected vacuum. Only that robot's map is mounted.
+- The station column shows status, battery, mop attachment, last-run area and time, dock windows,
+  and Empty / Wash / Dry.
+- Care lists consumable wear and a Reset button. A robot that needs care is marked on its tab.
+- Rooms, Zone, and Go to sit on the map. Start cleans the selected rooms, or every room when none
+  are selected.
+- On a phone-width card, identity, map, and Start stay above the dock tiles.
 
 Entries below this line are inherited from the map card this project started from.
 
