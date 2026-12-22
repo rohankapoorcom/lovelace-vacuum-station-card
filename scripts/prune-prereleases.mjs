@@ -126,7 +126,7 @@ class GitHub {
         const url = `https://api.github.com/repos/${this.repo}${route}`;
         const headers = {
             Accept: "application/vnd.github+json",
-            "User-Agent": "better-xiaomi-vacuum-map-card-prune-prereleases",
+            "User-Agent": "vacuum-station-card-prune-prereleases",
             "X-GitHub-Api-Version": "2022-11-28",
         };
         if (this.token) headers.Authorization = `Bearer ${this.token}`;

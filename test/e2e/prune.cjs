@@ -4,8 +4,8 @@
  *
  * Every worktree runs its own instance (see "Isolation between worktrees" in the README), and an
  * instance that outlives its worktree keeps running with a bind mount to a deleted directory,
- * logging errors and holding its port. This finds the containers the e2e and demo-video compose
- * files started (label `xvmc.harness`) and removes:
+ * logging errors and holding its port. This finds the containers the e2e compose
+ * file started (label `xvmc.harness`) and removes:
  *
  * - by default, only orphans: containers whose compose working directory no longer exists, so a
  *   suite another worktree is running right now is never touched;

@@ -256,7 +256,7 @@ async function fetchAllReleases(repo, token) {
         const url = `https://api.github.com/repos/${repo}/releases?per_page=100&page=${page}`;
         const headers = {
             Accept: "application/vnd.github+json",
-            "User-Agent": "better-xiaomi-vacuum-map-card-installs-chart",
+            "User-Agent": "vacuum-station-card-installs-chart",
         };
         if (token) headers.Authorization = `Bearer ${token}`;
         const response = await fetch(url, { headers });

@@ -19,8 +19,9 @@ Search them before guessing (`memory_search`); add notes in the same pull reques
 - Priorities: never break existing setups ([`FORK.md`](FORK.md) compatibility promise), then
   real-browser reliability (WebKit: Safari and the Home Assistant iOS/macOS apps), then low friction.
 - The API (council required): configuration keys, shapes, values and defaults; template variables;
-  events; element names (`custom:better-xiaomi-vacuum-map-card`, alias `custom:xiaomi-vacuum-map-card`);
-  service call schemas; the agent-report format; the release asset name `vacuum-station-card.js`.
+  events; element names (`custom:vacuum-station-card`, inner `custom:better-xiaomi-vacuum-map-card`,
+  alias `custom:xiaomi-vacuum-map-card`); service call schemas; the agent-report format; the release
+  asset name `vacuum-station-card.js`.
 - Feedback for a card action shows on the control that started it, never only in a toast; busy and
   result states, accessible, no fixed waits (`.agent/knowledge/card-action-feedback.md`).
 
@@ -31,8 +32,8 @@ Search them before guessing (`memory_search`); add notes in the same pull reques
 - Fork-only behaviour is listed in `FORK.md`; add every intentional difference there. Syncing:
   [`.agents/skills/sync-upstream/SKILL.md`](.agents/skills/sync-upstream/SKILL.md) and its
   fork-differences checklist; never delete a fork test, `FORK.md` row or doc anchor to make an import pass.
-- Upstream reporters hear about fixes only through
-  [#170](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/170) ([`RELEASING.md`](RELEASING.md)).
+- Upstream reporters stay on the upstream trackers. This repository does not post release notes to
+  those trackers.
 
 ## Project map
 
@@ -70,4 +71,4 @@ Search them before guessing (`memory_search`); add notes in the same pull reques
 - e2e: give each worktree its own `E2E_CONTAINER`, `E2E_HA_PORT`, `COMPOSE_PROJECT_NAME`; leave no
   container running (`npm run e2e:down`, `npm run e2e:prune`; `test/e2e/README.md`).
 - `npm run format` (oxfmt) before committing. Markdown-only edits (not `README.md`) may go straight
-  to `master` with `npm run check:docs`.
+  to `main` with `npm run check:docs`.

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0
+
+### Added
+
+- Vacuum Station Card: station column, dock actions, Care, and a live map for one or more robots.
+- Robot tabs, map-mode controls on the map, and a phone layout that keeps Start above the dock tiles.
+
+Entries below this line are inherited from the map card this project started from.
+
 ## 1.24.0
 
 ### Added

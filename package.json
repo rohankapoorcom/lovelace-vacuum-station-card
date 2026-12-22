@@ -59,7 +59,7 @@
         "test:visual:update": "playwright test --update-snapshots",
         "check:map-scale": "vitest run test/map-scale.test.ts",
         "check:docs": "node scripts/check-docs-links.cjs",
-        "check:demo-video": "node scripts/check-demo-video.cjs",
+        "check:readme-media": "node scripts/check-readme-media.cjs",
         "add-version": "node scripts/add-version.mjs",
         "lint": "oxlint --type-aware --report-unused-disable-directives src",
         "test:e2e": "playwright test -c test/e2e/playwright.config.ts",
@@ -67,8 +67,6 @@
         "e2e:install": "node test/e2e/marketplace-install.cjs",
         "e2e:down": "node test/e2e/down.cjs",
         "e2e:prune": "node test/e2e/prune.cjs",
-        "demo:up": "node scripts/demo-video/instance.cjs up",
-        "demo:down": "node scripts/demo-video/instance.cjs down",
         "bundle": "rolldown -c rolldown.config.mjs",
         "format": "oxfmt",
         "format:check": "oxfmt --check"

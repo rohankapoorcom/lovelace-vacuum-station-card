@@ -13,6 +13,9 @@ release is published; its `Delete shipped pre-releases` job then runs
 Check that workflow when changing release packaging. `Validate HACS` fails while a release has no
 `vacuum-station-card.js` asset, so check it again once the asset is uploaded.
 
+Use tags on `origin` only. Local tags inherited from the map-card history are not Vacuum Station
+Card releases.
+
 ## Alpha
 
 1. `scripts/guard origin/main` on the pull request head (the Vitest suite on the recorded fixtures,
@@ -23,38 +26,25 @@ Check that workflow when changing release packaging. `Validate HACS` fails while
 
 ## Stable release
 
-1. **Take stock:** `git log <last tag>..origin/main`, open pull requests, open alphas and running
-   agent threads. Everything merged since the last tag ships.
+1. **Take stock:** `git log <last origin tag>..origin/main`, open pull requests, open alphas and
+   running agent threads. Everything merged since the last origin tag ships. If `origin` has no
+   `vX.Y.Z` tag yet, this is the first Vacuum Station Card release.
 2. **Security:** `npm audit`, and no secrets in the bundle or the repository.
 3. **Tests on the final head:** `scripts/verify --ci --with-e2e` (the visual suite in the CI image,
-   WebKit included, and the real-Home-Assistant e2e suite) and `scripts/guard <last tag>`.
-4. **Demo video:** re-record the README demo video when the release changes something the video
-   itself shows: its layout, controls, colours, icons, wording, overlays or animations. A change the
-   video never shows (an option it does not use, a dialog it does not open) does not need it. When a
-   change might show in the video, re-record. Rebuild from the commit being released, re-record
-   `docs/media/demo.mp4` and regenerate `docs/media/demo.webp`
-   ([`scripts/demo-video/README.md`](scripts/demo-video/README.md)), check the frames, and commit
-   both to `master`. `npm run check:demo-video` fails while `src/` has changed since the last release
-   tag and the video has not; when no change shows in the video, pass `-- --no-ui-change` and say why
-   in the release hand-off.
-5. **Version:** the next minor (`vX.Y+1.0`), as the playbook's `ha` channel says. Check the tag is
-   free first: on an existing tag `gh release create` publishes that old commit and no release
-   workflow run follows. A stale tag in the way is deleted, never skipped around.
+   WebKit included, and the real-Home-Assistant e2e suite) and `scripts/guard <last origin tag>`.
+   On the first release, guard against the branch point instead of a missing tag.
+4. **README screenshots:** refresh `docs/media/station-map.png`, `docs/media/station-care.png` and
+   `docs/media/station-phone.png` when the release changes something those images show: layout,
+   controls, colours, icons, wording or overlays. A change the screenshots never show does not need
+   it. When a change might show, refresh them from the commit being released and commit the new
+   files to `main`. `npm run check:readme-media` fails while `src/` has changed since the last
+   origin release tag and the screenshots have not; when no change shows in the screenshots, pass
+   `-- --no-ui-change` and say why in the release hand-off. The first release only needs the three
+   screenshots to exist.
+5. **Version:** the first stable release is `v1.0.0`. After that, the next minor (`vX.Y+1.0`), as
+   the playbook's `ha` channel says. Check the tag is free first: on an existing tag
+   `gh release create` publishes that old commit and no release workflow run follows. A stale tag
+   in the way is deleted, never skipped around.
 6. **`CHANGELOG.md` entry and release notes**, in plain English under `### Added` / `### Fixed`.
 7. **Confirm** the uploaded `vacuum-station-card.js` and that `Validate HACS` and the rest of
-   `master` CI pass.
-8. **Upstream tracking issue:** when the release fixes an upstream issue or pull request, add its
-   row (full upstream URL, the problem, the stable release, the author's name without `@`) to the
-   table in [#170](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/170)
-   and post one short comment there. Only stable releases count. The comment goes through the
-   gate, never around it: the `oss-issue` workflow run for #170 posts it from its code step with
-   `bun .agent/oss/bin/oss_issue.ts post 170 --as workflow:<run id> --body-file <file>`. A person
-   who never wrote in #170 is @-mentioned once, ever, and only when the comment links their own
-   report and says what the release does about it; the gate checks that link's author and refuses
-   anyone the maintainer's account mentioned before anywhere on GitHub (the machine-wide claim log,
-   then a GitHub search). Everyone else is named without `@`: anyone mentioned before, including
-   the people @-mentioned in the 2026-12-15 #170 comment, and anyone beyond the gate's cap of two
-   mentions per comment. Mentioning anyone a second time, in #170 or anywhere else, is spam; so is
-   any other unusual action toward upstream reporters. If the gate refuses the comment for any
-   other reason, stop and ask the maintainer; never split it, drop people or post around the gate.
-   #170 is the only channel to upstream reporters: never write anything upstream.
+   `main` CI pass.

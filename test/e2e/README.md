@@ -145,8 +145,8 @@ worktrees used to run for days, logging errors against a missing bind mount and 
 
 - `npm run test:e2e:fresh` tears down after itself unless `--keep` is passed.
 - `npm run e2e:down` stops this checkout's instance (it resolves the same variables as every script).
-- `npm run e2e:prune` removes harness containers (label `xvmc.harness`, from this compose file and the
-  demo-video one) whose worktree no longer exists, with their networks. It never touches an instance
+- `npm run e2e:prune` removes harness containers (label `xvmc.harness`, from this compose file)
+  whose worktree no longer exists, with their networks. It never touches an instance
   whose worktree is still there; `--all` removes those too, `--dry-run` lists what it would remove.
   It goes by the label alone, never by name.
 - Do not give an ad-hoc container (`docker run --name`, a visual-suite or probe run) an `xvmc-`

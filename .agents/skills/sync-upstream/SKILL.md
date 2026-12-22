@@ -44,13 +44,13 @@ Map the changed files to the areas in `fork-differences.md`. For every affected 
 current implementation and record its pre-sync behaviour in notes outside the worktree. This is the
 comparison baseline after the merge.
 
-Create a dedicated branch from the fork's current `master`:
+Create a dedicated branch from the fork's current `main`:
 
 ```sh
-git switch -c "sync/upstream-$(date +%Y%m%d)" origin/master
+git switch -c "sync/upstream-$(date +%Y%m%d)" origin/main
 ```
 
-Never merge upstream directly into `master`, and never rebase published fork commits. Sync on the
+Never merge upstream directly into `main`, and never rebase published fork commits. Sync on the
 branch, verify, and open a pull request.
 
 ## 2. Import strategy

@@ -36,12 +36,7 @@ camera's whole state, so the timestamps of a download that wrote none go out wit
 ends the refresh debouncer's 10 s cooldown, so a test that only needs the next press not to be
 deferred does not sleep through it (the cooldown itself is still pressed into, unchanged).
 
-The README demo video (`scripts/demo-video`) mounts this same component into its instance: its
-`demo_robot` integration registers a camera factory under `CAMERA_FACTORY` before it creates the
-config entry, so its floor map is the camera of this coordinator and device, and switches the press
-to v1.0.12.
-
-It exists only for `test/e2e` and the demo video; it is never part of the released card.
+It exists only for `test/e2e`; it is never part of the released card.
 """
 
 from __future__ import annotations

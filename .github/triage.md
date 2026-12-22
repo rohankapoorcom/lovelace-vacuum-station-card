@@ -21,11 +21,8 @@ This file adds only what is specific to Vacuum Station Card.
   themselves (point to their trackers), and the map image the camera produces (Xiaomi Cloud Map
   Extractor, Valetudo and others have their own trackers).
 - **Upstream is read-only:** never comment, open issues or pull requests, react, label or trigger
-  anything on `PiotrMachowski/lovelace-xiaomi-vacuum-map-card`; its owner removes comments that point
-  to the fork. Upstream reporters hear about fork fixes only through the tracking issue
-  [#170](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/issues/170), which is
-  the maintainer's own and gets no triage; agents post there only in the release step, through the
-  `oss-issue` gate ([`RELEASING.md`](../RELEASING.md)).
+  anything on `PiotrMachowski/lovelace-xiaomi-vacuum-map-card` or
+  `Igloczek/lovelace-better-xiaomi-vacuum-map-card`. Upstream reporters stay on those trackers.
 
 ## What to ask reporters for
 

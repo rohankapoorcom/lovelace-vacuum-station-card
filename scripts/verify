@@ -12,7 +12,7 @@
 #                             and WebKit, split into shards like visual.yml. Needs Docker. Run it
 #                             before every push that touches src/, test/, the build or CI config.
 #   scripts/verify --changed  fast iteration: format, lint, type check and only the Vitest files
-#                             affected by changes since the base ref (default origin/master)
+#                             affected by changes since the base ref (default origin/main)
 #
 # Extra suites, after the full checks pass:
 #   --with-visual             Playwright visual suite on the built bundle. On the host it runs with
@@ -267,7 +267,7 @@ if [ "$visual_shards" = 1 ]; then
 fi
 
 if [ "$mode" = changed ]; then
-    base="${VERIFY_BASE:-origin/master}"
+    base="${VERIFY_BASE:-origin/main}"
     if ! git rev-parse --verify --quiet "$base^{commit}" >/dev/null; then
         echo "scripts/verify: base ref '$base' not found (git fetch origin, or set VERIFY_BASE)" >&2
         exit 2
