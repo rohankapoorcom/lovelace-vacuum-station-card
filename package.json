@@ -21,9 +21,10 @@
     "bugs": {
         "url": "https://github.com/rohankapoorcom/lovelace-vacuum-station-card/issues"
     },
-    "author": "Bartek Igielski <igloczek@gmail.com> (https://github.com/Igloczek)",
+    "author": "Rohan Kapoor <rohan@rohankapoor.com> (https://github.com/rohankapoorcom)",
     "contributors": [
-        "Piotr Machowski <piotr.machowski.dev@gmail.com>"
+        "Piotr Machowski <piotr.machowski.dev@gmail.com>",
+        "Bartek Igielski <igloczek@gmail.com> (https://github.com/Igloczek)"
     ],
     "license": "MIT",
     "dependencies": {

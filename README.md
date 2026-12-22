@@ -4,146 +4,89 @@
 [![Build](https://github.com/rohankapoorcom/lovelace-vacuum-station-card/actions/workflows/build.yml/badge.svg)](https://github.com/rohankapoorcom/lovelace-vacuum-station-card/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-A Home Assistant dashboard card for one or more robot vacuums. It keeps the live map engine and
-adds a station column, dock actions, Care, and Mode / Fan / Water controls. The `robots` list
-accepts any number of robots. Only the selected robot's map is mounted.
+A Home Assistant dashboard card for one or more robot vacuums. Each robot gets a station column,
+dock actions, a live map, and a Care pane. The `robots` list accepts any number of robots. Only the
+selected robot's map is mounted.
 
-This repository is a **fork of a fork**. The map card started as Piotr Machowski's Xiaomi Vacuum
-Map Card, was forked and maintained as Better Xiaomi Vacuum Map Card, and this repository forks
-that second card to add the station view.
+The dashboard type is `custom:vacuum-station-card`. The release asset is `vacuum-station-card.js`.
+Station options are in [docs/station.md](docs/station.md). Map, room, zone, and platform options
+are in [docs/configuration.md](docs/configuration.md).
 
-## Lineage
-
-| Generation | Repository | What it is |
-| --- | --- | --- |
-| Original | [PiotrMachowski/lovelace-xiaomi-vacuum-map-card](https://github.com/PiotrMachowski/lovelace-xiaomi-vacuum-map-card) | Xiaomi Vacuum Map Card, the first Lovelace map card for these robots. |
-| First fork | [Igloczek/lovelace-better-xiaomi-vacuum-map-card](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card) | Better Xiaomi Vacuum Map Card. Adds automatic room outlines, remembered zoom and rotation, throttled map reloads, and horizontal layout. |
-| This fork | [rohankapoorcom/lovelace-vacuum-station-card](https://github.com/rohankapoorcom/lovelace-vacuum-station-card) | Vacuum Station Card. Keeps the Better map engine and adds the station, dock, Care, and multi-robot strip. |
-
-Install this repository as a HACS custom repository. The release asset is
-`vacuum-station-card.js`, and the dashboard type is `custom:vacuum-station-card`. Configuration
-for the station view is in [docs/station.md](docs/station.md).
-
-The map card still works with Xiaomi, Roborock, Dreame, Viomi, and the other platforms the Better
-card already supports.
-
-The inherited map card remains part of the **Better** family for Home Assistant vacuums:
-
-- **[Better Xiaomi Vacuum Map Card](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card)**:
-  the map engine this station card forks.
-- **[Better Xiaomi Cloud Map Extractor](https://github.com/Igloczek/better-xiaomi-cloud-map-extractor)**:
-  the live map image and room data for Xiaomi, Roborock, Viomi, Dreame, Roidmi and Ijai vacuums
-  from the Xiaomi cloud. It is a fork of Piotr Machowski's original that keeps the cloud session
-  alive without new logins. Its import takes over the original's setup with the same entity ids, so
-  this card keeps working without changes. First release:
-  [v0.1.0](https://github.com/Igloczek/better-xiaomi-cloud-map-extractor/releases/tag/v0.1.0).
+The map works with Xiaomi, Roborock, Dreame, Valetudo, Viomi, and the other platforms listed under
+[Supported platforms](#supported-platforms).
 
 [![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=rohankapoorcom&repository=lovelace-vacuum-station-card&category=plugin)
 
-[![Vacuum Station Card: selecting rooms, zooming and rotating the map, drawing a zone, Pin & Go, a path and switching floors](docs/media/demo.webp)](docs/media/demo.mp4)
-
-## Why it's better
-
-Compared with the original [Xiaomi Vacuum Map Card](https://github.com/PiotrMachowski/lovelace-xiaomi-vacuum-map-card):
-
-| | Original card | Better card |
-|---|:---:|:---:|
-| 🗺️ Room outlines | ✏️ drawn by hand | ✅ read from the map |
-| 🔁 Map rotation | ❌ not available | ✅ two-finger twist or a fixed angle |
-| 💾 Zoom, position, rotation | ❌ reset on reload | ✅ remembered |
-| 🔄 Map image reloads | ❌ on every entity update | ✅ only on change, paused in background tabs |
-| 🧹 Room cleaning order | ❌ not shown | ✅ numbered where the vacuum follows it |
-| 🚧 Selection after a re-map | ⚠️ can clean the wrong room | ✅ stale rooms blocked and flagged |
-| 🧩 A config mistake | ❌ breaks the card | ✅ clear message, card keeps working |
-| 📐 Layout | vertical only | ✅ vertical or horizontal, resizable |
-| 🐛 Bug reports | ✍️ manual forms | 🤖 [your AI agent files them](#reporting-a-problem) |
-
-Its own card type, upstream-compatible YAML: [switching takes a minute](#coming-from-xiaomi-vacuum-map-card).
-
-<a href="https://github.com/rohankapoorcom/lovelace-vacuum-station-card/releases">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/media/installs-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/media/installs-light.svg">
-    <img alt="Installs per release" src="docs/media/installs-light.svg">
-  </picture>
-</a>
+![Vacuum Station Card on a desktop dashboard: robot tabs, station column, live map, and cleaning controls](docs/media/station-map.png)
 
 ## Features
 
-**Clean from the map**
+**Station and dock**
 
-- **Rooms:** tap one or more rooms and start. A selected room's name turns into a pill, as in the
-  Xiaomi Home app, readable in light and dark themes. On Valetudo, ValetudoRE and roomba_plus,
-  which clean in the order you tap, the pill shows the room's place in that order; other vacuums
-  choose their own route, so it shows a checkmark
-  ([per platform](docs/platforms.md#cleaning-order-per-platform)).
-- **Zones:** a zone mode opens with a zone on the map to drag and resize, `+` adds more, or save the
-  zones you use often and pick them with one tap. On Viomi
-  robots a drawn zone can be turned to follow an angled wall
-  ([which vacuums](docs/platforms.md#rotated-zones-per-platform)).
-- **Go to a spot:** tap a point and the robot drives there. Saved points work too.
-- **Repeats and custom actions:** set the number of passes, or call any Home Assistant service with
-  the selection.
+- **Robot identity.** Model, name, status, battery, mop attachment, and an error line when the
+  vacuum reports one. The robot glyph pulses while the vacuum is cleaning, returning, or otherwise
+  active.
+- **Last run.** Cleaned area and time sit in the identity block. While the robot is cleaning or
+  paused the line reads This run; otherwise it reads Last run. The line stays hidden when both
+  values are 0.
+- **Dock windows.** Clean water, dirty water, dust bag, and detergent each render when that entity
+  exists.
+- **Dock actions.** Empty, Wash, and Dry call the matching buttons. Wash and Dry switch to a stop
+  action while the dock is washing or drying.
 
-**A map that behaves**
+**Map and cleaning**
 
-- **Rooms are found automatically.** When the map camera reports its rooms, the card takes the
-  outlines, names and tap targets from the map itself. You don't draw anything by hand.
-- **Clean Home Assistant areas.** A room mode can send `vacuum.clean_area`; on Roborock, Dreame and
-  Valetudo the card draws each area with the rooms you mapped it to in Home Assistant
-  ([areas](docs/configuration.md#area-outlines)).
-- **Zoom and pan** with the mouse wheel or your fingers, and **rotate** with two fingers or a fixed
-  angle. Overlays stay aligned at any zoom and rotation.
-- **Remembers your view.** Each card reopens at the zoom, position and rotation you left it at. You
-  can also set a starting view and a reset button that returns to it.
-- **Light on your system.** The map image reloads when the camera changes, at most about every five
-  seconds, and stops while the tab is in the background.
-- **Refresh the map from the card.** With Xiaomi Cloud Map Extractor, a refresh button on the map
-  downloads the map at once, so changes you made in the vendor app show while the robot is docked;
-  the button itself says when it is done and whether the map changed.
-  See [refreshing the map](docs/configuration.md#refreshing-the-map).
-- **Fits any theme.** Room labels stay readable on every colour, and a white map background can be
-  made transparent for dark dashboards.
+- **Rooms, Zone, and Go to** sit in a segmented control on the bottom-left of the map. Rooms is the
+  default. Tap rooms, drag a zone, or tap a point and send the robot there.
+- **Start** cleans the selected rooms. With no rooms selected, Start calls `vacuum.start` and
+  cleans every room on that robot's map. The Start caption reads All rooms until a room is
+  selected.
+- **The bottom bar** keeps Start, repeats, Locate, cleaning type, suction, and water. Pause, Stop,
+  and Home appear while a run is active.
+- **Map lock and zoom** use the same translucent track, border, and accent selected state as the
+  rest of the card. Zoom keeps two tones: reset on the lighter track, zoom in and out on the accent
+  blue used for selected controls.
+- **Rooms come from the map.** When the camera reports rooms, the card takes outlines, names, and
+  tap targets from the map itself.
 
-**Controls around the map**
+**Care**
 
-- **Status tiles** for battery, status, area, cleaning time, consumables and more, picked
-  automatically for your integration.
-- **Action icons** for start, pause, return to base, fan speed and similar, also picked
-  automatically. Both tiles and icons can be customised or shown only under conditions.
-- **Several vacuums or maps in one card,** switched with a preset selector.
+- **Wear bars** show remaining life for each configured consumable, with a Reset button when the
+  reset entity exists. A due row turns amber.
+- **Other robots.** Care names any other configured robot that has an error or a due consumable.
+  Those robots also get a dot on their tab.
+- Switching to Care hides the zoom controls.
 
-**Built for real dashboards**
+![Care pane with consumable wear bars and a note that another robot needs care](docs/media/station-care.png)
 
-- **Vertical or horizontal layout.** The map sits above the controls or beside them, and a narrow
-  card stacks the controls under the map instead of squeezing it. The card resizes in sections views
-  without `card-mod`.
-- **A visual editor** for the basics, with full YAML for everything else.
-- **Works with a keyboard and a screen reader.** Tab reaches every button, menu and tile, each is
-  named, and Enter or Space does what a tap does, including hold and double tap where a control has
-  one. Choosing rooms and drawing zones on the map still needs a pointer.
-- **Mistakes don't break the card.** An incomplete room or zone shows a clear message instead of a
-  blank card.
-- **Rooms stay correct after a re-map.** Rooms that no longer exist are marked and left out of
-  cleaning, so an old selection never sends the robot to the wrong place. A selection that would
-  reach the vacuum with no room ids at all is reported and refused, not sent.
-- **Styling** through CSS variables, down to a single tile or icon, and translations in 28 languages.
+**Several robots, any screen**
+
+- **Robot tabs.** One robot hides the tab strip. Two or more robots show a scrolling strip of every
+  configured name. Only the selected robot's map is mounted.
+- **Phone layout.** Below a 400 px card width the card stacks as identity, map, Start, then the
+  dock tiles, so a phone can start a room clean without scrolling past the station first.
+  Unselected rooms keep their icons and hide the name pills. Selecting a room still shows its name.
+- **Theme tokens.** The card paints with `--ha-card-background`, `--primary-text-color`,
+  `--accent-color`, `--card-background-color`, and `--divider-color`.
+
+![Phone layout with identity, map, Start, and dock tiles stacked](docs/media/station-phone.png)
 
 ## What you need
 
 1. **Home Assistant** with your vacuum already set up through its integration. See
    [supported platforms](docs/platforms.md).
 2. **A map** to draw:
-   - a camera or image entity that shows the live map, from the vacuum integration itself (e.g.
-     Roborock, Dreame, Valetudo) or from
-     [Better Xiaomi Cloud Map Extractor](https://github.com/Igloczek/better-xiaomi-cloud-map-extractor)
-     or the original
-     [Xiaomi Cloud Map Extractor](https://github.com/PiotrMachowski/Home-Assistant-custom-components-Xiaomi-Cloud-Map-Extractor);
+   - a camera or image entity that shows the live map, from the vacuum integration itself (for
+     example Roborock, Dreame, Valetudo) or from
+     [Xiaomi Cloud Map Extractor](https://github.com/PiotrMachowski/Home-Assistant-custom-components-Xiaomi-Cloud-Map-Extractor)
+     or [Better Xiaomi Cloud Map Extractor](https://github.com/Igloczek/better-xiaomi-cloud-map-extractor);
    - or any static image of your floor plan, such as a screenshot from the vendor app.
 3. **Calibration,** so the card knows where map pixels are in the vacuum's coordinates. Map cameras
    that publish calibration points need only `calibration_source: {camera: true}`. For a static
    image, give three or four reference points (see
    [calibration](docs/configuration.md#calibration-source-options)).
+4. **Station entities,** if you want the dock windows, dock buttons, selects, and Care rows. Each
+   of those renders only when its entity exists.
 
 ## Install
 
@@ -186,8 +129,119 @@ Keep a single resource entry for the card. Two entries for the same file load it
 
 ## Quick start
 
-Add a card to a dashboard, search for **Vacuum Station Card**, and configure the robots. The
-station configuration is in [docs/station.md](docs/station.md). A minimal card in YAML:
+Add a card to a dashboard, search for **Vacuum Station Card**, and configure the robots. A card
+with the station column in YAML:
+
+```yaml
+type: custom:vacuum-station-card
+robots:
+  - name: Upstairs
+    model: Dreame X40 Ultra
+    entity: vacuum.example_upstairs
+    vacuum_platform: Hypfer/Valetudo
+    map_source:
+      camera: camera.example_upstairs_map
+    calibration_source:
+      camera: true
+    station:
+      battery: sensor.example_upstairs_battery
+      error: sensor.example_upstairs_error
+      dock_status: sensor.example_upstairs_dock_status
+      mop_attached: binary_sensor.example_upstairs_mop
+      last_run:
+        area: sensor.example_upstairs_current_statistics_area
+        time: sensor.example_upstairs_current_statistics_time
+      windows:
+        clean_water: sensor.example_upstairs_clean_water
+        dirty_water: sensor.example_upstairs_dirty_water
+        dust_bag: sensor.example_upstairs_dust_bag
+        detergent: sensor.example_upstairs_detergent
+      dock:
+        empty: button.example_upstairs_empty
+        wash: button.example_upstairs_wash
+        wash_stop: button.example_upstairs_wash_stop
+        dry: button.example_upstairs_dry
+        dry_stop: button.example_upstairs_dry_stop
+      selects:
+        mode: select.example_upstairs_mode
+        fan: select.example_upstairs_fan
+        water: select.example_upstairs_water
+      consumables:
+        - name: Main brush
+          entity: sensor.example_upstairs_main_brush
+          reset: button.example_upstairs_reset_main_brush
+```
+
+Use your own entity IDs, and set `vacuum_platform` to your integration from
+[supported platforms](docs/platforms.md). Add another entry under `robots` for each extra vacuum.
+
+A minimal map-only robot still works with `entity`, `vacuum_platform`, `map_source`, and
+`calibration_source`. Station tiles appear as you add their entities.
+
+To add **room cleaning**, open the card editor and press **Generate rooms config**. When the map
+camera reports its rooms, the outlines come from the map. Next steps:
+
+- [Station configuration](docs/station.md): identity, dock, Care, last run, and the phone layout.
+- [Configuration reference](docs/configuration.md): every map option, mode, tile, icon, and action.
+- [Getting coordinates](docs/templates/setup.md#getting-coordinates) for saved zones and points.
+
+## Supported platforms
+
+Ready-made templates for these integrations set up the map modes, tiles, and icons for you:
+
+Xiaomi Miio · Roborock · Roborock (custom) · Dreame · Valetudo · Valetudo RE · Viomi SE · Viomi V8 ·
+miio2 · Xiaomi MIoT · Neato · MyNeato · Neatsvor · Roomba · Roomba Plus · Ecovacs (Deebot) · Wyze ·
+`send_command`
+
+Each [platform page](docs/platforms.md) lists the entities the card finds and the services it calls.
+Other vacuums still work with the `default` platform and your own service calls.
+
+## Documentation
+
+| Topic | Where |
+|---|---|
+| Station column, dock, Care, robots, phone layout | [Station](docs/station.md) |
+| Map options, modes, tiles, icons, actions | [Configuration](docs/configuration.md) |
+| Integration templates and setup | [Supported platforms](docs/platforms.md) |
+| Colours, sizes and fonts | [CSS variables](docs/css_variables.md) |
+| Reporting a bug | [Report a problem](docs/report-a-problem.md) |
+| Release notes | [Changelog](CHANGELOG.md) |
+
+## Reporting a problem
+
+Let an AI agent report it. Describe the problem to your agent and it gathers your card setup,
+removes private data, works out what it can, shows you the redacted report to confirm, and files
+it. Agent reports are labelled `agent-report` and handled first, because they come with everything
+needed to reproduce the bug.
+
+Give your agent (Claude Code, Codex, Cursor or similar) this instruction, with your problem at the end:
+
+```text
+Read https://raw.githubusercontent.com/rohankapoorcom/lovelace-vacuum-station-card/main/.agents/skills/report-problem/SKILL.md
+and follow it to report this problem with my Vacuum Station Card:
+
+<what is wrong, e.g. "the room outlines are shifted after I rotate the map">
+```
+
+It asks once for a temporary Home Assistant token and only reads. It never publishes secrets,
+network addresses, device names or the map image. The [step-by-step guide](docs/report-a-problem.md)
+covers the token, what the report contains, and follow-up questions. No agent? Use the
+[bug form](https://github.com/rohankapoorcom/lovelace-vacuum-station-card/issues/new?template=bug_report.yml).
+
+Map camera problems (a missing or wrong map image) belong to the camera's integration.
+
+## Contributing
+
+Pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers building, loading a
+development build into Home Assistant, adding a platform template and translating. Every change runs
+unit tests and a type check. Map changes also run visual tests at different zoom levels and
+rotations, and each release passes end-to-end tests against a real Home Assistant.
+
+## Coming from a map card
+
+The published card type is `custom:vacuum-station-card`. Put each vacuum under `robots`, and add a
+`station` mapping for the dock and Care entities. Map source, calibration, rooms, zones, and
+platform keys keep the same names as the map card this project started from.
 
 ```yaml
 type: custom:vacuum-station-card
@@ -201,133 +255,35 @@ robots:
       camera: true
 ```
 
-Use your own entity IDs, and set `vacuum_platform` to your integration from
-[supported platforms](docs/platforms.md). This is enough for zone cleaning, go-to-point, and the
-status tiles and action icons for your vacuum.
-
-To add **room cleaning**, open the card editor and press **Generate rooms config**. When the map
-camera reports its rooms, the outlines come from the map. Next steps:
-
-- [Configuration reference](docs/configuration.md): every option, map mode, tile, icon and action.
-- [Complete example](docs/demo_config.yaml).
-- [Getting coordinates](docs/templates/setup.md#getting-coordinates) for saved zones and points.
-
-## Supported platforms
-
-Ready-made templates for these integrations set up the map modes, tiles and icons for you:
-
-Xiaomi Miio · Roborock · Roborock (custom) · Dreame · Valetudo · Valetudo RE · Viomi SE · Viomi V8 ·
-miio2 · Xiaomi MIoT · Neato · MyNeato · Neatsvor · Roomba · Roomba Plus · Ecovacs (Deebot) · Wyze ·
-`send_command`
-
-Each [platform page](docs/platforms.md) lists the entities the card finds and the services it calls.
-Other vacuums still work with the `default` platform and your own service calls.
-
-## Documentation
-
-| Topic | Where |
-|---|---|
-| All options, map modes, tiles, icons, actions | [Configuration](docs/configuration.md) |
-| Integration templates and setup | [Supported platforms](docs/platforms.md) |
-| Colours, sizes and fonts | [CSS variables](docs/css_variables.md) |
-| Reporting a bug | [Report a problem](docs/report-a-problem.md) |
-| Release notes | [Changelog](CHANGELOG.md) |
-| What is planned | [Roadmap](ROADMAP.md) |
-
-## Reporting a problem
-
-Let an AI agent report it. Describe the problem to your agent and it gathers your card setup,
-removes private data, works out what it can, shows you the redacted report to confirm, and files
-it. Agent reports are labelled `agent-report` and handled first, because they come with everything
-needed to reproduce the bug.
-
-Give your agent (Claude Code, Codex, Cursor or similar) this instruction, with your problem at the end:
-
-```text
-Read https://raw.githubusercontent.com/rohankapoorcom/lovelace-vacuum-station-card/main/.agents/skills/report-problem/SKILL.md
-and follow it to report this problem with my vacuum map card:
-
-<what is wrong, e.g. "the room outlines are shifted after I rotate the map">
-```
-
-It asks once for a temporary Home Assistant token and only reads. It never publishes secrets,
-network addresses, device names or the map image. The [step-by-step guide](docs/report-a-problem.md)
-covers the token, what the report contains, and follow-up questions. No agent? Use the
-[bug form](https://github.com/rohankapoorcom/lovelace-vacuum-station-card/issues/new?template=bug_report.yml).
-
-Map camera problems (a missing or wrong map image) belong to the camera's integration, e.g.
-[Better Xiaomi Cloud Map Extractor](https://github.com/Igloczek/better-xiaomi-cloud-map-extractor/issues).
-
-## Contributing
-
-Pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers building, loading a
-development build into Home Assistant, adding a platform template and translating. Every change runs
-unit tests and a type check. Map changes also run visual tests at different zoom levels and
-rotations, and each release passes end-to-end tests against a real Home Assistant.
-
-## Coming from Xiaomi Vacuum Map Card
-
-This card started as a fork of
-[PiotrMachowski/lovelace-xiaomi-vacuum-map-card](https://github.com/PiotrMachowski/lovelace-xiaomi-vacuum-map-card)
-and keeps the same YAML: entity IDs, map sources, calibration, modes, tiles and icons all work
-unchanged. Only the card type is different, and both cards can be installed at the same time.
-
-The published card type is `custom:vacuum-station-card`. The map engine inside it still registers
-`custom:better-xiaomi-vacuum-map-card`, so it can live next to the original map card. To move an
-existing dashboard over, change the type on each card:
-
-```yaml
-# before
-type: custom:xiaomi-vacuum-map-card
-# after
-type: custom:vacuum-station-card
-```
-
-### Migrating from `custom:xiaomi-vacuum-map-card`
-
-The old type still works: when the original card's resource is not loaded, this card answers to
-`custom:xiaomi-vacuum-map-card` too, so an existing dashboard keeps rendering without an edit. The
-decision looks at what the dashboard's resources did, not at their file names, so the dead resource
-row an upgrade from the original repository's path leaves behind does not matter. It stops
-answering to the old name as soon as the original card registers it, because the original must keep
-its own element name. A dashboard that should keep working next to the original card needs the new
-type. The card picker, the editor and `type: custom:vacuum-station-card` in new YAML use
-the new name.
-
-Adding the original card as a resource in a running session needs a page reload, and with both
-cards installed a `fire-dom-event` action should name its `action_handler_id`, because both listen
-for the same event. [The configuration docs](docs/configuration.md#migrating-from-customxiaomi-vacuum-map-card)
-spell out both limits, including the console warning that names the two cards when a bundle the
-card could not recognise registers too late.
-
-Your remembered zoom, position and room run move to the card's own storage keys on first load,
-exactly when this card takes the old element name. When the original card is installed too, that
-state stays with it and this card starts fresh.
-
-A few defaults differ, and each can be switched back:
-
-- The card remembers zoom, position and rotation (`persist_map_view: false` to turn off).
-- Two-finger rotation is on (`map_rotation_gesture: false`).
-- The lock button's state is remembered (`persist_map_lock: false`).
-- A map from Xiaomi Cloud Map Extractor gets a refresh button next to the lock
-  (`map_source.refresh_button: false` to hide it).
-- Room outlines detected from the map replace configured outlines. Configured rooms are used when
-  detection isn't available.
+The map engine still registers `custom:better-xiaomi-vacuum-map-card`. When the original Xiaomi
+Vacuum Map Card is not loaded, this bundle can also answer to `custom:xiaomi-vacuum-map-card`.
+[The configuration docs](docs/configuration.md#migrating-from-customxiaomi-vacuum-map-card) spell
+out that alias and its limits.
 
 ## Credits and license
 
-This repository is a fork of a fork. See [Lineage](#lineage).
-
-Created by Piotr Machowski as
+The map engine started as Piotr Machowski's
 [Xiaomi Vacuum Map Card](https://github.com/PiotrMachowski/lovelace-xiaomi-vacuum-map-card), with
 design and development by Bartosz Orczyk, Filip Schramm, Kamil Dryzek and Marek Trochimiak, and
 platform templates and translations from its contributors.
 
-Forked and maintained as
-[Better Xiaomi Vacuum Map Card](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card)
-by [Igloczek](https://github.com/Igloczek).
+[Igloczek](https://github.com/Igloczek) forked and maintained that card as
+[Better Xiaomi Vacuum Map Card](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card).
 
-Forked again as Vacuum Station Card in
-[rohankapoorcom/lovelace-vacuum-station-card](https://github.com/rohankapoorcom/lovelace-vacuum-station-card).
+Vacuum Station Card builds on that map engine and adds the station, dock, Care, and multi-robot
+view in [rohankapoorcom/lovelace-vacuum-station-card](https://github.com/rohankapoorcom/lovelace-vacuum-station-card).
 
-Released under the [MIT license](LICENSE). The original copyright notice stays in that file.
+Released under the MIT license. [LICENSE](LICENSE) keeps the upstream notices and adds this
+fork's copyright:
+
+- Copyright (c) 2021 Piotr Machowski,
+  [Xiaomi Vacuum Map Card](https://github.com/PiotrMachowski/lovelace-xiaomi-vacuum-map-card)
+- Copyright (c) 2026 Bartek Igielski,
+  [Better Xiaomi Vacuum Map Card](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card)
+- Copyright (c) 2026 Rohan Kapoor,
+  [Vacuum Station Card](https://github.com/rohankapoorcom/lovelace-vacuum-station-card)
+
+The upstream cards publish the same MIT license:
+
+- [Xiaomi Vacuum Map Card LICENSE](https://github.com/PiotrMachowski/lovelace-xiaomi-vacuum-map-card/blob/master/LICENSE)
+- [Better Xiaomi Vacuum Map Card LICENSE](https://github.com/Igloczek/lovelace-better-xiaomi-vacuum-map-card/blob/master/LICENSE)
