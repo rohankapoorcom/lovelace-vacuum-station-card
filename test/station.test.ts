@@ -216,6 +216,9 @@ describe("station card render", () => {
 
         const root = card.shadowRoot;
         expect(root.querySelector(".station-layout")).not.toBeNull();
+        expect(root.querySelector(".station-identity")).not.toBeNull();
+        expect(root.querySelector(".station-map-column")).not.toBeNull();
+        expect(root.querySelector(".station-windows")).not.toBeNull();
         expect(root.querySelector(".station-drawing")).toBeNull();
         expect(root.textContent).toContain("98%");
         expect(root.querySelector(".station-battery-value ha-icon")).not.toBeNull();

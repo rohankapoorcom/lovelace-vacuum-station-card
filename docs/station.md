@@ -42,3 +42,5 @@ robots:
 A window, care row, or dock button renders only when that entity exists. The `robots` list accepts any number of entries: one robot, two, five, or more. Each entry is a full map-card config plus that robot's station entities. Only the selected robot's map is mounted. A single robot hides the tab strip; two or more robots show a scrolling strip of every configured name.
 
 The card paints with Home Assistant theme tokens: `--ha-card-background`, `--primary-text-color`, `--accent-color`, `--card-background-color`, and `--divider-color`. Dropdown menus use the opaque menu surface so they stay readable over the map.
+
+Below a 400 px card width the layout stacks as identity, map, Start, then the dock tiles. The map and Start stay above the dock windows so a phone can clean a room without scrolling past the station first. Unselected rooms keep their icons and hide the name pills, which otherwise overlap on a narrow map. Selecting a room still shows its name.

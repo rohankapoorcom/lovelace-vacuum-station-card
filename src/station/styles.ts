@@ -534,20 +534,83 @@ export const stationStyles = css`
             grid-template-columns: minmax(0, 1fr);
             grid-template-rows: none;
             height: auto;
+            gap: 10px;
+            padding: 8px 10px 12px;
         }
 
-        .station-column,
+        .station-column {
+            display: contents;
+        }
+
+        .station-identity {
+            order: 1;
+        }
+
         .station-map-column {
+            order: 2;
             height: auto;
         }
 
         .station-dockbar {
+            order: 3;
             grid-column: 1;
             flex-wrap: wrap;
         }
 
+        .station-windows {
+            order: 4;
+        }
+
+        .station-column > .station-panel:not(.station-identity) {
+            order: 5;
+        }
+
+        .station-map-pane,
+        .station-care {
+            min-height: 220px;
+        }
+
+        .station-map-pane {
+            flex: 0 0 auto;
+        }
+
+        ha-card.layout-station .map-wrapper {
+            min-height: 220px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .station-window {
+            min-height: 76px;
+        }
+
+        .station-robot {
+            width: 48px;
+            height: 48px;
+        }
+
+        .station-robot-body {
+            width: 36px;
+            height: 36px;
+        }
+
         .station-bar-settings {
             margin-left: 0;
+        }
+
+        ha-card.layout-station {
+            --map-card-room-label-font-size: 10px;
+            --map-card-room-icon-size: 16px;
+            --map-card-room-icon-wrapper-size: 24px;
+        }
+
+        ha-card.layout-station .room-label-layer:not(.selected) .room-pill.room-label {
+            display: none;
+        }
+
+        .station-segments {
+            flex-wrap: wrap;
+            justify-content: center;
         }
     }
 
@@ -700,6 +763,18 @@ export const stationHostStyles = css`
         flex: 1 1 auto;
         min-height: 0;
         height: 100%;
+    }
+
+    @media (max-width: 799px) {
+        :host,
+        ha-card.station-host,
+        better-xiaomi-vacuum-map-card {
+            height: auto;
+        }
+
+        ha-card.station-host {
+            overflow: visible;
+        }
     }
 
     .station-host-title {
