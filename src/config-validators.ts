@@ -31,6 +31,7 @@ import { HomeAssistantFixed } from "./types/fixes";
 import { RepeatsType } from "./model/map_mode/repeats-type";
 import { ICON_COLOR_KEYS, TILE_COLOR_KEYS } from "./card/color-rules";
 import { isMapping as isPlainMapping } from "./utils";
+import { validateStationConfig } from "./station/config";
 
 /*
  * Every value below comes from YAML a user typed, so a field can hold any JSON-like value: a scalar
@@ -636,6 +637,7 @@ export function validateConfig(config: XiaomiVacuumMapCardConfig): string[] {
     validatePreset(config, multiplePresets, config.language).forEach(e => errors.push(e));
     validateLayout(config.layout).forEach(e => errors.push(e));
     validateMapViewConfig(config.map_view).forEach(e => errors.push(e));
+    validateStationConfig(config.station).forEach(e => errors.push(e));
     validateList<CardPresetConfig>(additionalPresets, "additional_presets", preset =>
         validatePreset(preset, multiplePresets, config.language),
     ).forEach(e => errors.push(e));

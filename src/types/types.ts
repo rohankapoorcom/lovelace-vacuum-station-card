@@ -9,6 +9,7 @@ import { ACTION_HANDLER_CUSTOM_ELEMENT_NAME, CARD_CUSTOM_ELEMENT_NAME, EDITOR_CU
 import type { XiaomiVacuumMapCardActionHandler } from "../action-handler-directive";
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
 import type { Tile } from "../components/tile";
+import type { StationConfig } from "../station/types";
 
 declare global {
     interface HTMLElementTagNameMap {
@@ -89,6 +90,7 @@ export interface XiaomiVacuumMapCardConfig extends LovelaceCardConfig, CardPrese
     readonly persist_map_lock?: boolean;
     readonly map_view_storage_key?: string;
     readonly map_view?: MapViewConfig;
+    readonly station?: StationConfig;
 }
 
 /**

@@ -11,6 +11,7 @@ import { TilesWrapper } from "../components/tiles-wrapper";
 import { IconsWrapper } from "../components/icons-wrapper";
 import { PresetSelector } from "../components/preset-selector";
 import { controlFeedbackStyles } from "./control-feedback";
+import { stationStyles } from "../station/styles";
 
 /**
  * Where a card action's result is shown (action-feedback.ts). The run pill and the anchored bubbles
@@ -1077,4 +1078,5 @@ export const cardStyles = css`
         ${DropdownMenu.styles}
         ${controlFeedbackStyles}
         ${actionFeedbackStyles}
+        ${stationStyles}
     `;

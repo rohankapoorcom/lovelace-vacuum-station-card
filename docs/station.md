@@ -1,0 +1,44 @@
+# Vacuum station card
+
+`custom:vacuum-station-card` draws one robot at a time: station column, dock actions, Care, and the existing map engine. Load `/hacsfiles/lovelace-vacuum-station-card/vacuum-station-card.js`, or the same file from a GitHub release.
+
+```yaml
+type: custom:vacuum-station-card
+robots:
+  - name: Upstairs
+    model: Dreame X40 Ultra
+    entity: vacuum.example_upstairs
+    vacuum_platform: Hypfer/Valetudo
+    map_source:
+      camera: camera.example_upstairs_map
+    calibration_source:
+      camera: true
+    station:
+      battery: sensor.example_upstairs_battery
+      error: sensor.example_upstairs_error
+      dock_status: sensor.example_upstairs_dock_status
+      mop_attached: binary_sensor.example_upstairs_mop
+      windows:
+        clean_water: sensor.example_upstairs_clean_water
+        dirty_water: sensor.example_upstairs_dirty_water
+        dust_bag: sensor.example_upstairs_dust_bag
+        detergent: sensor.example_upstairs_detergent
+      dock:
+        empty: button.example_upstairs_empty
+        wash: button.example_upstairs_wash
+        wash_stop: button.example_upstairs_wash_stop
+        dry: button.example_upstairs_dry
+        dry_stop: button.example_upstairs_dry_stop
+      selects:
+        mode: select.example_upstairs_mode
+        fan: select.example_upstairs_fan
+        water: select.example_upstairs_water
+      consumables:
+        - name: Main brush
+          entity: sensor.example_upstairs_main_brush
+          reset: button.example_upstairs_reset_main_brush
+```
+
+A window, care row, or dock button renders only when that entity exists. The `robots` list accepts any number of entries: one robot, two, five, or more. Each entry is a full map-card config plus that robot's station entities. Only the selected robot's map is mounted. A single robot hides the tab strip; two or more robots show a scrolling strip of every configured name.
+
+The card paints with Home Assistant theme tokens: `--ha-card-background`, `--primary-text-color`, `--accent-color`, `--card-background-color`, and `--divider-color`. Dropdown menus use the opaque menu surface so they stay readable over the map.

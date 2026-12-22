@@ -7,6 +7,16 @@ import {
     updateMapRefreshButton,
 } from "./card/map-refresh-button";
 import { CSSResultGroup, html, LitElement, nothing, PropertyValues, TemplateResult } from "lit";
+import "./station/host-card";
+import {
+    renderStationBottomBar,
+    renderStationCare,
+    renderStationColumn,
+    renderStationMapHeader,
+    renderStationPaneSwitch,
+} from "./station/render";
+import { stationEntitiesChanged } from "./station/entities";
+import type { StationMenu, StationPane } from "./station/types";
 import { customElement, property, state } from "lit/decorators.js";
 import { LovelaceCardEditor } from "custom-card-helpers";
 import "./editor";
@@ -210,6 +220,12 @@ export class XiaomiVacuumMapCard extends LitElement {
     @state() configErrors: string[] = [];
     @state() connected = false;
     @state() public internalVariables = {};
+    @state() public stationPane: StationPane = "map";
+    @state() public stationMenu?: StationMenu;
+    @property({ type: Boolean, reflect: true }) public embedded = false;
+    public stationOtherDue: string[] = [];
+    @state() public stationMapReady = false;
+    private stationMapCamera?: string;
     currentPreset?: CardPresetConfig;
     watchedEntities: string[] = [];
     /** A map refresh press waiting for its map (`map_source.refresh_button`). */
@@ -420,6 +436,13 @@ export class XiaomiVacuumMapCard extends LitElement {
             return;
         }
         this.watchedEntities = getWatchedEntities(this.config);
+        this.stationPane = "map";
+        this.stationMenu = undefined;
+        if (this.config.station) {
+            this.stationMapReady = false;
+            this.stationMapCamera = undefined;
+            this.mapRefreshState = undefined;
+        }
         // A config set again (editor preview, dashboard re-render) stays on the current preset.
         setPresetIndex(this, this.presetIndex ?? 0, false, true);
         this.requestUpdate("config");
@@ -487,6 +510,7 @@ export class XiaomiVacuumMapCard extends LitElement {
     }
 
     _getCardLayout(): CardLayout {
+        if (this.config?.station) return "horizontal";
         return this.config?.layout === "horizontal" ? "horizontal" : "vertical";
     }
 
@@ -641,6 +665,9 @@ export class XiaomiVacuumMapCard extends LitElement {
         if (mapRefreshButtonChanged(this, oldHass)) {
             return true;
         }
+        if (stationEntitiesChanged(this.config.station, oldHass, this.hass)) {
+            return true;
+        }
         return hasConfigOrAnyEntityChanged(this.watchedEntities, changedProps, false, this.hass);
     }
 
@@ -659,6 +686,13 @@ export class XiaomiVacuumMapCard extends LitElement {
         const preset = this._getCurrentPreset();
         if (!preset) return;
         updateCalibration(this, preset);
+        if (this.config.station) {
+            const camera = preset.map_source.camera ?? preset.map_source.image ?? "";
+            if (this.stationMapCamera !== camera) {
+                this.stationMapCamera = camera;
+                this.stationMapReady = false;
+            }
+        }
         this.mapSrc = getMapSrc(this, preset);
         updateMapRefreshButton(this);
         updateRoomPillPalette(this);
@@ -688,7 +722,9 @@ export class XiaomiVacuumMapCard extends LitElement {
         // A valid config always has a preset (`setConfig` sets it); this only narrows the type.
         if (!preset) return;
 
-        const tiles = preset.tiles?.filter(tile => areConditionsMet(tile, this.internalVariables, hass));
+        const tiles = config.station
+            ? []
+            : preset.tiles?.filter(tile => areConditionsMet(tile, this.internalVariables, hass));
         const icons = IconsWrapper.preprocessIcons(
             preset.icons,
             this.internalVariables,
@@ -735,11 +771,13 @@ export class XiaomiVacuumMapCard extends LitElement {
                         }
                         this.mapImageLoadedWhileDetached = false;
                         applyLoadedMapImage(this, preset);
+                        if (this.config?.station) this.stationMapReady = true;
                         this._restoreMapView();
                         placeDefaultRectangle(this);
                     }}"
                     @error="${() => {
                         mapImageSettled(this);
+                        if (this.config?.station) this.stationMapReady = true;
                         // A refresh that brought a new map says so once the map is on screen.
                         if (this.mapRefreshBusy) this.requestUpdate();
                     }}" />
@@ -878,10 +916,12 @@ export class XiaomiVacuumMapCard extends LitElement {
                     ${renderInlineFeedback(this, tiles)}
                 </div>`,
         );
+        const station = config.station;
+        const careOpen = Boolean(station) && this.stationPane === "care";
         // The wrapper exists only for the horizontal arrangement. With no controls there is nothing
         // to place beside, so the map keeps the full card width in either layout.
-        const content =
-            this._getCardLayout() === "horizontal" && hasControls
+        const mapAndControls =
+            this._getCardLayout() === "horizontal" && hasControls && !station
                 ? html`
                       <div class="layout-content horizontal">
                           ${mapSection} ${warningSection}
@@ -889,11 +929,39 @@ export class XiaomiVacuumMapCard extends LitElement {
                       </div>
                   `
                 : html`${mapSection}${warningSection}${controlsSection}`;
+        const content = station
+            ? html`
+                  <div class="station-layout">
+                      ${renderStationColumn(this, station)}
+                      <div class="station-map-column">
+                          <div class="station-map-header">
+                              ${renderStationMapHeader(this, station)}
+                              ${renderStationPaneSwitch(this)}
+                          </div>
+                          <div
+                              class="station-map-pane ${careOpen ? "station-hidden" : ""} ${
+                                  this.stationMapReady ? "" : "map-loading"
+                              }">
+                              ${mapAndControls}
+                              ${this.stationMapReady ? nothing : html`<div class="station-map-loading">Loading map</div>`}
+                          </div>
+                          ${careOpen ? renderStationCare(this, station, this.stationOtherDue) : nothing}
+                      </div>
+                      ${renderStationBottomBar(this, station)}
+                  </div>
+              `
+            : mapAndControls;
+        const cardClass = [
+            station ? "layout-station" : this._getCardLayout() === "horizontal" ? "layout-horizontal" : "",
+            this.embedded ? "embedded" : "",
+        ]
+            .filter(Boolean)
+            .join(" ");
         // The container hook goes on the horizontal card only, and the vertical card keeps no class
         // attribute at all (not `class=""`), so its DOM stays exactly what upstream renders.
         return html`
             <ha-card
-                class=${this._getCardLayout() === "horizontal" ? "layout-horizontal" : nothing}
+                class=${cardClass || nothing}
                 style="--map-scale: ${this.mapScale}; --real-scale: ${this.realScale}; --map-rotation: ${
                     this.mapRotation
                 }deg;${activityStyle(this)}"
@@ -929,6 +997,7 @@ export class XiaomiVacuumMapCard extends LitElement {
                 const mapImage = this._getMapImage();
                 if (!mapImage?.complete || !mapImage.naturalWidth) return;
                 applyLoadedMapImage(this);
+                if (this.config?.station) this.stationMapReady = true;
                 this.requestUpdate();
             }, 0);
         }
