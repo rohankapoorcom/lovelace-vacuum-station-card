@@ -61,12 +61,17 @@ describe("station labels and care", () => {
         expect(optionIcon("water", "medium")).toBe("valetudo:water-medium");
     });
 
-    it("formats last-run area and time the same way as the original Valetudo tiles", () => {
-        expect(cleanedAreaLabel("27900.0558001116", "in²")).toBe("3 m²");
+    it("formats last-run area from the sensor unit and time from seconds", () => {
+        expect(cleanedAreaLabel("400000", "cm²")).toBe("40 m²");
+        expect(cleanedAreaLabel("62000.124000248", "in²")).toBe("40 m²");
+        expect(cleanedAreaLabel("27900.0558001116", "in²")).toBe("18 m²");
+        expect(cleanedAreaLabel("430.556", "ft²")).toBe("40 m²");
+        expect(cleanedAreaLabel("40", "m²")).toBe("40 m²");
+        expect(cleanedAreaLabel("400000", undefined)).toBe("40 m²");
         expect(cleaningTimeLabel("3060", "s")).toBe("51 min");
         expect(cleanedAreaLabel("0", "in²")).toBeUndefined();
-        expect(lastRunLabel("docked", "3 m²", "51 min")).toBe("Last run · 3 m² · 51 min");
-        expect(lastRunLabel("cleaning", "3 m²", "51 min")).toBe("This run · 3 m² · 51 min");
+        expect(lastRunLabel("docked", "40 m²", "51 min")).toBe("Last run · 40 m² · 51 min");
+        expect(lastRunLabel("cleaning", "40 m²", "51 min")).toBe("This run · 40 m² · 51 min");
         expect(lastRunLabel("docked", undefined, undefined)).toBeUndefined();
     });
 
@@ -261,7 +266,7 @@ describe("station card render", () => {
         expect(root.textContent).toContain("98%");
         expect(root.querySelector(".station-battery-value ha-icon")).not.toBeNull();
         expect(root.querySelector(".station-robot")).not.toBeNull();
-        expect(root.querySelector(".station-last-run")?.textContent).toBe("Last run · 3 m² · 51 min");
+        expect(root.querySelector(".station-last-run")?.textContent).toBe("Last run · 18 m² · 51 min");
         expect(root.querySelector(".station-window-icon")?.getAttribute("icon")).toBe("mdi:water");
         expect(root.querySelectorAll(".station-window")).toHaveLength(1);
         expect(root.textContent).toContain("Washing mops");

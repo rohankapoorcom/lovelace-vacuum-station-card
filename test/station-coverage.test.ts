@@ -258,6 +258,10 @@ describe("station label branches", () => {
         expect(windowFillClass(80)).toBe("");
         expect(cleanedAreaLabel("12", "m²")).toBe("12 m²");
         expect(cleanedAreaLabel("10", "ft²")).toBe("1 m²");
+        expect(cleanedAreaLabel("1550.0031", "in²")).toBe("1 m²");
+        expect(cleanedAreaLabel("10000", "cm²")).toBe("1 m²");
+        expect(cleanedAreaLabel("10000", "cm2")).toBe("1 m²");
+        expect(cleanedAreaLabel("1", "yd²")).toBe("1 m²");
         expect(cleaningTimeLabel("12", "min")).toBe("12 min");
         expect(mopAttachmentLabel(undefined)).toBeUndefined();
         expect(mopAttachmentLabel("on")).toBe("Mop attached");

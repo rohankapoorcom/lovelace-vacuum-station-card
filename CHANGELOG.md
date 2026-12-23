@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+### Fixed
+
+- Last-run area now follows the sensor's unit. A Home Assistant area sensor stored in in² or ft²
+  is converted to m², so a 40 m² run no longer shows as 6 m².
+
 ## 1.1.0
 
 ### Fixed

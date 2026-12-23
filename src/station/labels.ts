@@ -180,15 +180,33 @@ export function lastRunKind(vacuumState: string | undefined): "This run" | "Last
     return "Last run";
 }
 
+const SQUARE_METERS_PER_UNIT: Record<string, number> = {
+    "m²": 1,
+    m2: 1,
+    "cm²": 0.0001,
+    cm2: 0.0001,
+    "mm²": 0.000001,
+    mm2: 0.000001,
+    "km²": 1_000_000,
+    km2: 1_000_000,
+    "in²": 0.00064516,
+    in2: 0.00064516,
+    "ft²": 0.09290304,
+    ft2: 0.09290304,
+    "yd²": 0.83612736,
+    yd2: 0.83612736,
+    "mi²": 2_589_988.110336,
+    mi2: 2_589_988.110336,
+    ac: 4046.8564224,
+    ha: 10_000,
+};
+
 export function cleanedAreaLabel(state: string | undefined, unit: string | undefined): string | undefined {
     const value = Number(state);
     if (!Number.isFinite(value) || value <= 0) return undefined;
-    const normalized = (unit ?? "").toLowerCase();
-    // The original Valetudo tile multiplies this sensor by 0.0001 and shows m².
-    const squareMeters =
-        normalized === "m²" || normalized === "m2"
-            ? value
-            : value * (normalized === "ft²" || normalized === "ft2" ? 0.092903 : 0.0001);
+    // Valetudo publishes cm². Home Assistant may convert that to the unit system's area unit.
+    const squareMetersPerUnit = SQUARE_METERS_PER_UNIT[(unit ?? "cm²").toLowerCase()] ?? 0.0001;
+    const squareMeters = value * squareMetersPerUnit;
     if (squareMeters <= 0) return undefined;
     return `${Math.round(squareMeters)} m²`;
 }

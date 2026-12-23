@@ -46,7 +46,7 @@ A window, care row, or dock button renders only when that entity exists. The `ro
 
 The card paints with Home Assistant theme tokens: `--ha-card-background`, `--primary-text-color`, `--accent-color`, `--card-background-color`, and `--divider-color`. Dropdown menus use the opaque menu surface so they stay readable over the map.
 
-`station.last_run` shows cleaned area and time in the identity block. While the robot is cleaning or paused the line reads This run; otherwise it reads Last run. The line stays hidden when both values are 0.
+`station.last_run` shows cleaned area and time in the identity block. The area sensor's unit is converted to m², including Home Assistant units such as cm², in², and ft². While the robot is cleaning or paused the line reads This run; otherwise it reads Last run. The line stays hidden when both values are 0.
 
 Start cleans the selected rooms. With no rooms selected, Start calls `vacuum.start` and cleans every room on that robot's map. The Start caption reads All rooms until a room is selected.
 
