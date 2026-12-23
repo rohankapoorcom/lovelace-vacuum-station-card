@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import "../src/xiaomi-vacuum-map-card";
 import { fixtureConfig, fixtureHass, loadSyntheticFixture, settle } from "./harness";
 import type { VacuumStationCard } from "../src/station/host-card";
+import { STATION_STACK_BREAKPOINT_PX, stationStyles } from "../src/station/styles";
 
 async function mountStation(): Promise<VacuumStationCard> {
     const fixture = loadSyntheticFixture();
@@ -22,6 +23,15 @@ async function mountStation(): Promise<VacuumStationCard> {
     await settle(host);
     return host;
 }
+
+describe("station card phone breakpoint", () => {
+    it("stacks below 700 px so a full-width phone card is not left in two columns", () => {
+        expect(STATION_STACK_BREAKPOINT_PX).toBe(700);
+        expect(stationStyles.cssText).toContain("@container station-card (width < 700px)");
+        expect(stationStyles.cssText).toContain("@container station-card (width >= 700px)");
+        expect(stationStyles.cssText).not.toContain("@container station-card (width < 400px)");
+    });
+});
 
 describe("station card height", () => {
     it("sizes the host to its content instead of filling a tall panel", async () => {

@@ -14,6 +14,11 @@ interface StationBox {
     canvas: number;
     dockTop: number;
     hostBottom: number;
+    columns: string;
+    identityTop: number;
+    mapTop: number;
+    stationLeft: number;
+    mapLeft: number;
 }
 
 async function mountStation(page: Page, width: number, height: number): Promise<StationBox> {
@@ -59,6 +64,7 @@ async function mountStation(page: Page, width: number, height: number): Promise<
             const layout = inner?.shadowRoot;
             const box = (el: Element | null | undefined) => el?.getBoundingClientRect();
             const hostBox = host.getBoundingClientRect();
+            const stationLayout = layout?.querySelector(".station-layout");
             return {
                 host: hostBox.height,
                 panel: root.getBoundingClientRect().height,
@@ -67,6 +73,11 @@ async function mountStation(page: Page, width: number, height: number): Promise<
                 canvas: box(layout?.querySelector("canvas"))?.height ?? 0,
                 dockTop: box(layout?.querySelector(".station-dockbar"))?.top ?? 0,
                 hostBottom: hostBox.bottom,
+                columns: stationLayout ? getComputedStyle(stationLayout).gridTemplateColumns : "",
+                identityTop: box(layout?.querySelector(".station-identity"))?.top ?? 0,
+                mapTop: box(layout?.querySelector(".station-map-pane"))?.top ?? 0,
+                stationLeft: box(layout?.querySelector(".station-column"))?.left ?? 0,
+                mapLeft: box(layout?.querySelector(".station-map-column"))?.left ?? 0,
             };
         },
         { width, height },
@@ -101,11 +112,44 @@ test.describe("station card content height", () => {
         expect(box.host).toBeGreaterThan(400);
         expect(box.windows).toBeLessThan(220);
         expect(box.canvas).toBeGreaterThan(120);
+        expectStacked(box, "390 px phone");
+    });
+
+    test("stacks a 412 px phone card instead of squeezing the map", async ({ page }) => {
+        const box = await mountStation(page, 412, 915);
+        expectStacked(box, "412 px phone");
+        expect(box.canvas).toBeGreaterThan(120);
+    });
+
+    test("stacks a 430 px phone card in a full-width panel", async ({ page }) => {
+        const box = await mountStation(page, 430, 932);
+        expectStacked(box, "430 px phone");
+        expect(box.canvas).toBeGreaterThan(120);
+    });
+
+    test("keeps the two-column layout at the 700 px breakpoint", async ({ page }) => {
+        const box = await mountStation(page, 700, 900);
+        expectSideBySide(box, "700 px card");
     });
 
     test("does not keep the desktop fill on a landscape phone", async ({ page }) => {
         const box = await mountStation(page, 844, 390);
         expect(box.windows).toBeLessThan(280);
         expect(box.mapPane - box.canvas).toBeLessThan(80);
+        expectSideBySide(box, "landscape phone");
     });
 });
+
+function columnCount(columns: string): number {
+    return columns.trim() ? columns.trim().split(/\s+/).length : 0;
+}
+
+function expectStacked(box: StationBox, label: string): void {
+    expect(columnCount(box.columns), `${label} stacks to one column`).toBe(1);
+    expect(box.mapTop, `${label} puts the map below the identity`).toBeGreaterThan(box.identityTop + 20);
+}
+
+function expectSideBySide(box: StationBox, label: string): void {
+    expect(columnCount(box.columns), `${label} keeps two columns`).toBe(2);
+    expect(box.mapLeft, `${label} puts the map beside the station column`).toBeGreaterThan(box.stationLeft + 80);
+}

@@ -57,4 +57,4 @@ Rooms, Zone, and Go to sit in a segmented control on the bottom-left of the map,
 
 The card keeps the height of its content in a panel or masonry view. A parent that gives the card a definite height, such as a layout cell, still fills that cell.
 
-Below a 400 px card width the layout stacks as identity, map, Start, then the dock tiles. The map and Start stay above the dock windows so a phone can clean a room without scrolling past the station first. Unselected rooms keep their icons and hide the name pills, which otherwise overlap on a narrow map. Selecting a room still shows its name.
+Below a 700 px card width the layout stacks as identity, map, Start, then the dock tiles. The map and Start stay above the dock windows so a phone can clean a room without scrolling past the station first. Unselected rooms keep their icons and hide the name pills, which otherwise overlap on a narrow map. Selecting a room still shows its name.

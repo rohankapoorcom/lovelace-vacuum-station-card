@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0
+
+### Fixed
+
+- The station card stacks on a phone-width card up to 700 px, so a full-width
+  412–430 px panel no longer squeezes the map beside the station column.
+
 ## 1.3.0
 
 ### Added

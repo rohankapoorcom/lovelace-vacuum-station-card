@@ -1,5 +1,13 @@
 import { css } from "lit";
 
+/**
+ * Portrait phones are often 412–430 CSS px wide. A panel view gives the station
+ * card that full width, so a 400 px breakpoint leaves the map squeezed beside
+ * the station column. 700 px stacks every current phone and keeps tablets
+ * (about 768 px and up) and landscape phones in the two-column layout.
+ */
+export const STATION_STACK_BREAKPOINT_PX = 700;
+
 export const stationStyles = css`
     :host(:has(ha-card.layout-station)) {
         display: block;
@@ -594,7 +602,7 @@ export const stationStyles = css`
         background: var(--warning-color, #ffa600);
     }
 
-    @container station-card (width >= 400px) {
+    @container station-card (width >= ${STATION_STACK_BREAKPOINT_PX}px) {
         .station-layout {
             gap: 16px;
             padding: 12px 16px 16px;
@@ -633,7 +641,7 @@ export const stationStyles = css`
         }
     }
 
-    @container station-card (width < 400px) {
+    @container station-card (width < ${STATION_STACK_BREAKPOINT_PX}px) {
         .station-layout {
             grid-template-columns: minmax(0, 1fr);
             grid-template-rows: none;
