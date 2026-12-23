@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+### Fixed
+
+- The station card keeps the height of its content in a panel view, so a tablet or landscape phone
+  no longer stretches the station column and map to the full window.
+
 ## 1.0.0
 
 ### Added

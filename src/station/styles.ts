@@ -840,7 +840,9 @@ export const stationHostStyles = css`
         width: 100%;
         max-width: 100%;
         min-width: 0;
-        height: 100%;
+        /* A panel view gives the card the rest of the window. Size to the station
+           content unless a parent, such as a layout cell, sets a definite height. */
+        height: auto;
     }
 
     ha-card.station-host {
@@ -867,12 +869,6 @@ export const stationHostStyles = css`
     }
 
     @media (max-width: 799px) {
-        :host,
-        ha-card.station-host,
-        better-xiaomi-vacuum-map-card {
-            height: auto;
-        }
-
         ha-card.station-host {
             overflow: visible;
         }

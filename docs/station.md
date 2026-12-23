@@ -52,4 +52,6 @@ Start cleans the selected rooms. With no rooms selected, Start calls `vacuum.sta
 
 Rooms, Zone, and Go to sit in a segmented control on the bottom-left of the map, opposite the zoom icons. Rooms is the default. The bottom bar keeps Start, repeats, Locate, cleaning type, suction, and water. Map lock, zoom, and the map-mode control use the same translucent track, border, and accent selected state as the bottom bar. Zoom keeps two tones: reset on the lighter track, zoom in and out on the same accent blue used for selected controls.
 
+The card keeps the height of its content in a panel or masonry view. A parent that gives the card a definite height, such as a layout cell, still fills that cell.
+
 Below a 400 px card width the layout stacks as identity, map, Start, then the dock tiles. The map and Start stay above the dock windows so a phone can clean a room without scrolling past the station first. Unselected rooms keep their icons and hide the name pills, which otherwise overlap on a narrow map. Selecting a room still shows its name.
