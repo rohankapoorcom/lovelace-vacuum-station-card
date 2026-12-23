@@ -203,6 +203,22 @@ export const stationStyles = css`
         gap: 8px;
     }
 
+    .station-schedule .station-status-row {
+        margin-top: 6px;
+        gap: 10px;
+    }
+
+    .station-schedule-name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .station-schedule .station-pane-switch {
+        flex: 0 0 auto;
+    }
+
     .station-window:only-child {
         grid-column: 1 / -1;
     }

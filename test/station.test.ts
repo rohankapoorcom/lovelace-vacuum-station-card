@@ -360,4 +360,94 @@ describe("station card render", () => {
         expect(robotNeedsAttention(hass, robots[1])).toBe(true);
         expect(otherRobotsDue(hass, robots, 0)).toEqual(["Downstairs"]);
     });
+
+    it("shows the cleaning schedule with Map/Care on-off styling and toggles the automation", async () => {
+        const fixture = loadSyntheticFixture();
+        const hass = fixtureHass(fixture);
+        hass.states["automation.upstairs_cleaning"] = {
+            entity_id: "automation.upstairs_cleaning",
+            state: "on",
+            attributes: { friendly_name: "Master Bathroom / Closet" },
+            last_changed: "",
+            last_updated: "",
+            context: { id: "10", parent_id: null, user_id: null },
+        };
+
+        const card = await mountCard(
+            {
+                ...fixtureConfig(fixture),
+                station: {
+                    name: "Upstairs",
+                    schedule: "automation.upstairs_cleaning",
+                },
+            },
+            hass,
+        );
+
+        const root = card.shadowRoot;
+        const schedule = root.querySelector(".station-schedule");
+        expect(schedule).not.toBeNull();
+        expect(schedule?.textContent).toContain("Schedule");
+        expect(schedule?.textContent).toContain("Master Bathroom / Closet");
+        const buttons = [...(schedule?.querySelectorAll(".station-pane-switch button") ?? [])];
+        expect(buttons.map(button => button.textContent?.trim())).toEqual(["Off", "On"]);
+        expect(buttons[0]?.classList.contains("selected")).toBe(false);
+        expect(buttons[1]?.classList.contains("selected")).toBe(true);
+        expect(buttons[1]?.getAttribute("aria-pressed")).toBe("true");
+
+        buttons[0]?.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+        await card.element.updateComplete;
+        expect(hass.callService).toHaveBeenCalledWith(
+            "automation",
+            "turn_off",
+            { entity_id: "automation.upstairs_cleaning" },
+            undefined,
+            false,
+        );
+
+        const offHass = {
+            ...hass,
+            states: {
+                ...hass.states,
+                "automation.upstairs_cleaning": {
+                    ...hass.states["automation.upstairs_cleaning"],
+                    state: "off",
+                },
+            },
+        };
+        card.element.hass = offHass;
+        await card.element.updateComplete;
+        const offButtons = [...(root.querySelectorAll(".station-schedule .station-pane-switch button") ?? [])];
+        expect(offButtons[0]?.classList.contains("selected")).toBe(true);
+        expect(offButtons[1]?.classList.contains("selected")).toBe(false);
+
+        offButtons[1]?.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+        await card.element.updateComplete;
+        expect(hass.callService).toHaveBeenCalledWith(
+            "automation",
+            "turn_on",
+            { entity_id: "automation.upstairs_cleaning" },
+            undefined,
+            false,
+        );
+
+        await card.cleanup();
+    });
+
+    it("hides the schedule panel when the automation entity is missing", async () => {
+        const fixture = loadSyntheticFixture();
+        const hass = fixtureHass(fixture);
+        const card = await mountCard(
+            {
+                ...fixtureConfig(fixture),
+                station: {
+                    name: "Upstairs",
+                    schedule: "automation.missing_cleaning",
+                },
+            },
+            hass,
+        );
+        expect(card.shadowRoot.querySelector(".station-schedule")).toBeNull();
+        await card.cleanup();
+    });
 });

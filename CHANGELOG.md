@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+
+### Added
+
+- `station.schedule` shows a robot's cleaning automation with an Off / On switch. The active
+  state uses the same accent fill as the selected Map or Care button.
+
 ## 1.2.0
 
 ### Fixed

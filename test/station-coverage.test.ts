@@ -60,6 +60,7 @@ const station = {
         area: "sensor.area",
         time: "sensor.time",
     },
+    schedule: "automation.cleaning",
     consumables: [{ name: "Main brush", entity: "sensor.brush", reset: "button.reset_brush" }],
 };
 
@@ -86,6 +87,7 @@ describe("station entity helpers", () => {
                 "select.water",
                 "sensor.area",
                 "sensor.time",
+                "automation.cleaning",
                 "sensor.brush",
                 "button.reset_brush",
             ]),
@@ -169,8 +171,12 @@ describe("station entity helpers", () => {
 describe("station config validation", () => {
     it("reports invalid station mappings, lists, and consumable fields", () => {
         expect(validateStationConfig("nope")).toEqual(["station must be a mapping"]);
-        expect(validateStationConfig({ hide_name: "yes", battery: 1 })).toEqual(
-            expect.arrayContaining(["station.battery must be a string", "station.hide_name must be a boolean"]),
+        expect(validateStationConfig({ hide_name: "yes", battery: 1, schedule: 1 })).toEqual(
+            expect.arrayContaining([
+                "station.battery must be a string",
+                "station.hide_name must be a boolean",
+                "station.schedule must be a string",
+            ]),
         );
         expect(validateStationConfig({ windows: "bad" })).toContain("station.windows must be a mapping");
         expect(validateStationConfig({ windows: { clean_water: 1 } })).toContain(

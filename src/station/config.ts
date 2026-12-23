@@ -28,7 +28,7 @@ export function validateStationConfig(station: unknown): string[] {
     if (station === undefined) return [];
     if (!isMapping(station)) return ["station must be a mapping"];
     const errors: string[] = [];
-    for (const key of ["name", "model", "battery", "error", "dock_status", "mop_attached"] as const) {
+    for (const key of ["name", "model", "battery", "error", "dock_status", "mop_attached", "schedule"] as const) {
         if (!isOptionalString(station[key])) errors.push(`station.${key} must be a string`);
     }
     if (station.hide_name !== undefined && typeof station.hide_name !== "boolean") {

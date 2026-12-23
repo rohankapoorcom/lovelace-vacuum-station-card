@@ -53,6 +53,7 @@ export interface StationConfig {
     readonly dock?: StationDockConfig;
     readonly selects?: StationSelectConfig;
     readonly last_run?: StationLastRunConfig;
+    readonly schedule?: string;
     readonly consumables?: StationConsumableConfig[];
 }
 

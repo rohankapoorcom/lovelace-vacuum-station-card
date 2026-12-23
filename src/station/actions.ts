@@ -10,6 +10,10 @@ export async function selectStationOption(card: XiaomiVacuumMapCard, entityId: s
     await callServiceForReason(card, "select", "select_option", { entity_id: entityId, option });
 }
 
+export async function setStationSchedule(card: XiaomiVacuumMapCard, entityId: string, enabled: boolean): Promise<void> {
+    await callServiceForReason(card, "automation", enabled ? "turn_on" : "turn_off", { entity_id: entityId });
+}
+
 export async function callStationVacuum(
     card: XiaomiVacuumMapCard,
     service: "start" | "pause" | "stop" | "return_to_base" | "locate",

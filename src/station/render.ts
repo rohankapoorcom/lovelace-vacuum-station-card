@@ -1,10 +1,16 @@
 import { html, nothing, type TemplateResult } from "lit";
 
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
+import { setCurrentMode } from "../card/selection";
+import { computeEntityName } from "../entity-name";
+import { RepeatsType } from "../model/map_mode/repeats-type";
+import { SelectionType } from "../model/map_mode/selection-type";
+import type { MapMode } from "../model/map_mode/map-mode";
 import {
     callStationVacuum,
     pressStationButton,
     selectStationOption,
+    setStationSchedule,
     startStationRun,
     stationStartsAllRooms,
 } from "./actions";
@@ -29,10 +35,6 @@ import {
     windowFillPercent,
     windowStatusLabel,
 } from "./labels";
-import { setCurrentMode } from "../card/selection";
-import { RepeatsType } from "../model/map_mode/repeats-type";
-import { SelectionType } from "../model/map_mode/selection-type";
-import type { MapMode } from "../model/map_mode/map-mode";
 import type { StationConfig } from "./types";
 
 function windowTile(
@@ -156,6 +158,7 @@ export function renderStationColumn(card: XiaomiVacuumMapCard, station: StationC
                 ${windowTile(card.hass, "Dust bag", "mdi:delete-variant", station.windows?.dust_bag)}
                 ${windowTile(card.hass, "Detergent", "mdi:spray-bottle", station.windows?.detergent)}
             </div>
+            ${renderStationSchedule(card, station.schedule)}
             <div class="station-panel">
                 <div class="station-status-row">
                     <span class="station-kicker">Dock</span>
@@ -165,6 +168,42 @@ export function renderStationColumn(card: XiaomiVacuumMapCard, station: StationC
                     ${dockAction(card, "Empty", "mdi:delete-empty", station.dock?.empty, undefined, false)}
                     ${dockAction(card, "Wash", "mdi:washing-machine", station.dock?.wash, station.dock?.wash_stop, washing)}
                     ${dockAction(card, "Dry", "mdi:tumble-dryer", station.dock?.dry, station.dock?.dry_stop, drying)}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function renderStationSchedule(
+    card: XiaomiVacuumMapCard,
+    entityId: string | undefined,
+): TemplateResult | typeof nothing {
+    const entity = entityState(card.hass, entityId);
+    if (!entity || !entityId) return nothing;
+    const enabled = entity.state === "on";
+    const name = computeEntityName(card.hass, entity) ?? "Cleaning schedule";
+    return html`
+        <div class="station-panel station-schedule">
+            <div class="station-kicker">Schedule</div>
+            <div class="station-status-row">
+                <span class="station-schedule-name">${name}</span>
+                <div class="station-pane-switch" role="group" aria-label="Schedule">
+                    <button
+                        class=${enabled ? "" : "selected"}
+                        aria-pressed=${enabled ? "false" : "true"}
+                        @click=${() => {
+                            if (enabled) void setStationSchedule(card, entityId, false);
+                        }}>
+                        Off
+                    </button>
+                    <button
+                        class=${enabled ? "selected" : ""}
+                        aria-pressed=${enabled ? "true" : "false"}
+                        @click=${() => {
+                            if (!enabled) void setStationSchedule(card, entityId, true);
+                        }}>
+                        On
+                    </button>
                 </div>
             </div>
         </div>
