@@ -70,11 +70,18 @@ export interface FailureReport {
 }
 
 export function createActionFeedback(card: XiaomiVacuumMapCard): ControlFeedback {
-    return new ControlFeedback(card, {
-        result: ACTION_REFUSAL_MS,
-        failure: ACTION_FAILURE_MS,
-        resume: ACTION_RESUME_MS,
-    });
+    return new ControlFeedback(
+        card,
+        {
+            result: ACTION_REFUSAL_MS,
+            failure: ACTION_FAILURE_MS,
+            resume: ACTION_RESUME_MS,
+        },
+        message => {
+            // A dismissed run failure is over: the next tap is a retry, not a double tap.
+            if (card.actionFeedbackPlace?.kind === "run" && hasWords(message)) card.lastRunSentAt = undefined;
+        },
+    );
 }
 
 function samePlace(a: FeedbackPlace | undefined, b: FeedbackPlace): boolean {
@@ -265,7 +272,9 @@ export function renderInlineFeedback(
 /** A tap on a message opens or dismisses it, except a tap inside its code, which selects text. */
 function activateMessage(card: XiaomiVacuumMapCard, event: Event): void {
     if (insideFeedbackCode(event)) return;
-    card.actionFeedback.activate();
+    const place = card.actionFeedbackPlace;
+    if (place) activateFeedbackAt(card, place);
+    else card.actionFeedback.activate();
 }
 
 /**

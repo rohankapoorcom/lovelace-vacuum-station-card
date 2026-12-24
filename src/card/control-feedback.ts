@@ -82,6 +82,8 @@ export class ControlFeedback {
     constructor(
         private readonly host: { requestUpdate(): void },
         private readonly durations: FeedbackDurations,
+        /** Called after a shown result leaves, including a tap dismiss and the end of its time. */
+        private readonly gone?: (message: FeedbackMessage) => void,
     ) {}
 
     /** The result on the control, if any. */
@@ -122,9 +124,11 @@ export class ControlFeedback {
 
     /** Takes the result off the control at once. */
     dismiss(): void {
-        if (!this.shown) return;
+        const shown = this.shown;
+        if (!shown) return;
         this.clearTimer();
         this.shown = undefined;
+        this.gone?.(shown.message);
         this.host.requestUpdate();
     }
 
@@ -203,8 +207,7 @@ export class ControlFeedback {
         shown.deadline = Date.now() + shown.remaining;
         shown.timer = window.setTimeout(() => {
             if (this.shown !== shown) return;
-            this.shown = undefined;
-            this.host.requestUpdate();
+            this.dismiss();
         }, shown.remaining);
     }
 
