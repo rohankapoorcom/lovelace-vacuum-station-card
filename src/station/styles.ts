@@ -223,8 +223,44 @@ export const stationStyles = css`
         white-space: nowrap;
     }
 
-    .station-schedule .station-pane-switch {
+    .station-toggle {
+        appearance: none;
         flex: 0 0 auto;
+        position: relative;
+        width: 42px;
+        height: 24px;
+        padding: 0;
+        border-radius: 999px;
+        border: 1px solid var(--divider-color, color-mix(in srgb, var(--primary-text-color) 18%, transparent));
+        background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+        cursor: pointer;
+    }
+
+    .station-toggle.on {
+        background: var(--accent-color);
+        border-color: var(--accent-color);
+    }
+
+    .station-toggle-thumb {
+        position: absolute;
+        top: 2px;
+        inset-inline-start: 2px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--primary-text-color);
+        transition: inset-inline-start 120ms ease;
+    }
+
+    .station-toggle.on .station-toggle-thumb {
+        background: var(--text-primary-color, #fff);
+        inset-inline-start: calc(100% - 20px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .station-toggle-thumb {
+            transition: none;
+        }
     }
 
     .station-window:only-child {

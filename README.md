@@ -46,8 +46,8 @@ The map works with Xiaomi, Roborock, Dreame, Valetudo, Viomi, and the other plat
 - **Map lock and zoom** use the same translucent track, border, and accent selected state as the
   rest of the card. Zoom keeps two tones: reset on the lighter track, zoom in and out on the accent
   blue used for selected controls.
-- **Schedule.** `station.schedule` shows that robot's cleaning automation with an Off / On switch.
-  The active state uses the same accent fill as the selected Map or Care button.
+- **Schedule.** `station.schedule` shows that robot's cleaning automation with a toggle.
+  The on state uses the accent color.
 - **Rooms come from the map.** When the camera reports rooms, the card takes outlines, names, and
   tap targets from the map itself.
 

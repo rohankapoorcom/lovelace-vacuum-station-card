@@ -49,7 +49,7 @@ The card paints with Home Assistant theme tokens: `--ha-card-background`, `--pri
 
 `station.last_run` shows cleaned area and time in the identity block. The area sensor's unit is converted to m², including Home Assistant units such as cm², in², and ft². While the robot is cleaning or paused the line reads This run; otherwise it reads Last run. The line stays hidden when both values are 0.
 
-`station.schedule` is an automation entity. The station column shows that automation's name and an Off / On switch. The active state uses the same accent fill as the selected Map or Care button. Off calls `automation.turn_off`; On calls `automation.turn_on`. The panel stays hidden when the entity is missing.
+`station.schedule` is an automation entity. The station column shows that automation's name and a toggle. The on state uses the accent color. Turning the toggle off calls `automation.turn_off`; turning it on calls `automation.turn_on`. The panel stays hidden when the entity is missing.
 
 Start cleans the selected rooms. With no rooms selected, Start calls `vacuum.start` and cleans every room on that robot's map. The Start caption reads All rooms until a room is selected.
 

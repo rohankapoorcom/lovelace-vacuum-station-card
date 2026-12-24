@@ -187,24 +187,16 @@ function renderStationSchedule(
             <div class="station-kicker">Schedule</div>
             <div class="station-status-row">
                 <span class="station-schedule-name">${name}</span>
-                <div class="station-pane-switch" role="group" aria-label="Schedule">
-                    <button
-                        class=${enabled ? "" : "selected"}
-                        aria-pressed=${enabled ? "false" : "true"}
-                        @click=${() => {
-                            if (enabled) void setStationSchedule(card, entityId, false);
-                        }}>
-                        Off
-                    </button>
-                    <button
-                        class=${enabled ? "selected" : ""}
-                        aria-pressed=${enabled ? "true" : "false"}
-                        @click=${() => {
-                            if (!enabled) void setStationSchedule(card, entityId, true);
-                        }}>
-                        On
-                    </button>
-                </div>
+                <button
+                    class="station-toggle ${enabled ? "on" : ""}"
+                    role="switch"
+                    aria-checked=${enabled ? "true" : "false"}
+                    aria-label=${name}
+                    @click=${() => {
+                        void setStationSchedule(card, entityId, !enabled);
+                    }}>
+                    <span class="station-toggle-thumb"></span>
+                </button>
             </div>
         </div>
     `;

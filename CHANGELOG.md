@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+### Changed
+
+- The cleaning schedule control is a toggle. The on state uses the accent color.
+
 ## 1.4.0
 
 ### Fixed

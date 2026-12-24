@@ -361,7 +361,7 @@ describe("station card render", () => {
         expect(otherRobotsDue(hass, robots, 0)).toEqual(["Downstairs"]);
     });
 
-    it("shows the cleaning schedule with Map/Care on-off styling and toggles the automation", async () => {
+    it("shows the cleaning schedule as a toggle and turns the automation on or off", async () => {
         const fixture = loadSyntheticFixture();
         const hass = fixtureHass(fixture);
         hass.states["automation.upstairs_cleaning"] = {
@@ -389,13 +389,14 @@ describe("station card render", () => {
         expect(schedule).not.toBeNull();
         expect(schedule?.textContent).toContain("Schedule");
         expect(schedule?.textContent).toContain("Master Bathroom / Closet");
-        const buttons = [...(schedule?.querySelectorAll(".station-pane-switch button") ?? [])];
-        expect(buttons.map(button => button.textContent?.trim())).toEqual(["Off", "On"]);
-        expect(buttons[0]?.classList.contains("selected")).toBe(false);
-        expect(buttons[1]?.classList.contains("selected")).toBe(true);
-        expect(buttons[1]?.getAttribute("aria-pressed")).toBe("true");
+        const toggle = schedule?.querySelector(".station-toggle");
+        expect(toggle).not.toBeNull();
+        expect(toggle?.getAttribute("role")).toBe("switch");
+        expect(toggle?.classList.contains("on")).toBe(true);
+        expect(toggle?.getAttribute("aria-checked")).toBe("true");
+        expect(toggle?.getAttribute("aria-label")).toBe("Master Bathroom / Closet");
 
-        buttons[0]?.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+        toggle?.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
         await card.element.updateComplete;
         expect(hass.callService).toHaveBeenCalledWith(
             "automation",
@@ -417,11 +418,11 @@ describe("station card render", () => {
         };
         card.element.hass = offHass;
         await card.element.updateComplete;
-        const offButtons = [...(root.querySelectorAll(".station-schedule .station-pane-switch button") ?? [])];
-        expect(offButtons[0]?.classList.contains("selected")).toBe(true);
-        expect(offButtons[1]?.classList.contains("selected")).toBe(false);
+        const offToggle = root.querySelector(".station-schedule .station-toggle");
+        expect(offToggle?.classList.contains("on")).toBe(false);
+        expect(offToggle?.getAttribute("aria-checked")).toBe("false");
 
-        offButtons[1]?.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+        offToggle?.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
         await card.element.updateComplete;
         expect(hass.callService).toHaveBeenCalledWith(
             "automation",
