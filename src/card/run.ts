@@ -35,6 +35,7 @@ export const RUN_FEEDBACK_MS = ACTIVITY_SUCCESS_MS;
  * How long after a tap that sent a run the run button ignores another tap, in ms: the second tap of
  * a double tap (a common double-click interval). Counted from the tap, so it never delays a run; a
  * call Home Assistant answers at once would otherwise let that second tap send the run again.
+ * Dismissing a failed run's message clears the guard, so the next tap can retry the kept selection.
  */
 export const RUN_REPEAT_GUARD_MS = 500;
 
@@ -171,9 +172,10 @@ export async function runSelection(card: XiaomiVacuumMapCard, debug: boolean): P
         let activity: ActivityHandle | undefined;
         if (!showOnly) {
             card.serviceCallInFlight = true;
-            if (place.kind === "run") card.lastRunSentAt = Date.now();
-            // The spinner replaces an older message on the run button.
+            // The spinner replaces an older message on the run button. Dismissing that message
+            // clears the repeat guard, so the timestamp is set after it.
             dismissFeedbackAt(card, place);
+            if (place.kind === "run") card.lastRunSentAt = Date.now();
             if (place.kind === "map") activity = beginActivity(card, place, { variant: "run" });
         }
         let sent = false;

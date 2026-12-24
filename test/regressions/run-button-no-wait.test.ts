@@ -160,6 +160,23 @@ describe("a double tap on Start sends one run", () => {
         expect(sent(card)).toBe(1);
     });
 
+    it("after a failed run's message is dismissed, a tap inside the double-tap time runs again", async () => {
+        const card = await mount({}, () => Promise.reject(new Error("vacuum said no")));
+        click(card, 1);
+        await noTime();
+        expect(sent(card)).toBe(1);
+        expect(cardMessage(card)).toMatchObject({ tone: "failure", reason: "vacuum said no" });
+        click(card, 2);
+        await noTime();
+        click(card, 1);
+        await noTime();
+        expect(cardMessage(card)).toBeUndefined();
+        // Still inside RUN_REPEAT_GUARD_MS of the failed send: this tap is a retry, not a double tap.
+        click(card, 1);
+        await noTime();
+        expect(sent(card)).toBe(2);
+    });
+
     it("two quick map taps in a run_immediately mode both run: each is a new selection", async () => {
         const card = await mount({ map_modes: [{ ...ROOM_MODE, run_immediately: true } as MapModeConfig] });
         // `mount` tapped room 1, which ran; room 2 right after runs too.
