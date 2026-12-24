@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- A multi-robot station card opens the robot named in the dashboard URL (`?robot=`, `#robot=` or
+  `#name`), so a Home tile can land on one vacuum. A missing or unknown identifier keeps the current
+  robot, which is the first robot on a fresh load.
+
 ## 1.5.1
 
 ### Fixed

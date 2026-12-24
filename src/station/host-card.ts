@@ -8,6 +8,7 @@ import { otherRobotsDue, robotNeedsAttention } from "./attention";
 import { robotCardConfig, validateStationCardConfig } from "./config";
 import { stationHostStyles } from "./styles";
 import type { StationRobotConfig, VacuumStationCardConfig } from "./types";
+import { resolveUrlRobotIndex, writeRobotQuery } from "./url-robot";
 
 export const STATION_CARD_CUSTOM_ELEMENT_NAME = "vacuum-station-card";
 
@@ -22,6 +23,7 @@ windowWithCards.customCards.push({
 @customElement(STATION_CARD_CUSTOM_ELEMENT_NAME)
 export class VacuumStationCard extends LitElement {
     @property({ attribute: false }) public hass?: HomeAssistantFixed;
+    @property({ attribute: false }) public preview?: boolean;
     @state() private config?: VacuumStationCardConfig;
     @state() private configErrors: string[] = [];
     @state() private selectedIndex = 0;
@@ -31,11 +33,15 @@ export class VacuumStationCard extends LitElement {
     private readonly _onViewportChange = (): void => {
         this._syncLandscapeHeight();
     };
+    private readonly _onLiveUrlChange = (): void => {
+        this._applyUrlRobot(true);
+    };
 
     public setConfig(config: VacuumStationCardConfig): void {
         this.configErrors = validateStationCardConfig(config);
         this.config = config;
         if (this.selectedIndex >= (config.robots?.length ?? 0)) this.selectedIndex = 0;
+        if (this.isConnected) this._applyUrlRobot(false);
         this._syncInner();
         this.requestUpdate();
     }
@@ -47,10 +53,15 @@ export class VacuumStationCard extends LitElement {
     public override connectedCallback(): void {
         super.connectedCallback();
         window.addEventListener("resize", this._onViewportChange);
+        window.addEventListener("location-changed", this._onLiveUrlChange);
+        window.addEventListener("popstate", this._onLiveUrlChange);
+        this._applyUrlRobot(false);
     }
 
     public override disconnectedCallback(): void {
         window.removeEventListener("resize", this._onViewportChange);
+        window.removeEventListener("location-changed", this._onLiveUrlChange);
+        window.removeEventListener("popstate", this._onLiveUrlChange);
         super.disconnectedCallback();
     }
 
@@ -59,6 +70,7 @@ export class VacuumStationCard extends LitElement {
             this._prefetchMaps();
             this._syncInner();
         }
+        if (changed.has("selectedIndex") || changed.has("config")) this._scrollSelectedTab();
         requestAnimationFrame(() => this._syncLandscapeHeight());
     }
 
@@ -97,12 +109,56 @@ export class VacuumStationCard extends LitElement {
                 role="tab"
                 aria-selected=${selected ? "true" : "false"}
                 @click=${() => {
-                    this.selectedIndex = index;
+                    this._selectRobot(index, true);
                 }}>
                 ${attention ? html`<span class="robot-tab-dot" title="Needs attention"></span>` : nothing}
                 ${robot.name}
             </button>
         `;
+    }
+
+    private _selectRobot(index: number, fromTab: boolean): void {
+        if (index === this.selectedIndex && !fromTab) return;
+        this.selectedIndex = index;
+        if (fromTab && !this._inPreview()) {
+            writeRobotQuery(this.config?.robots ?? [], index);
+        }
+    }
+
+    private _inPreview(): boolean {
+        if (this.preview === true) return true;
+        const walk = (node: Node | null): boolean => {
+            if (!node) return false;
+            if (node instanceof Element) {
+                const tag = node.tagName.toLowerCase();
+                if (tag === "hui-card-preview") return true;
+                if ((tag === "hui-card" || tag === "hui-section") && node.hasAttribute("preview")) return true;
+            }
+            if (node.parentNode) return walk(node.parentNode);
+            const root = node.getRootNode();
+            return root instanceof ShadowRoot ? walk(root.host) : false;
+        };
+        return walk(this);
+    }
+
+    private _applyUrlRobot(live: boolean): void {
+        try {
+            if (this._inPreview()) return;
+            const robots = this.config?.robots ?? [];
+            if (this.configErrors.length > 0 || robots.length < 2) return;
+            const index = resolveUrlRobotIndex(robots, window.location.search, window.location.hash, { live });
+            if (index === undefined) return;
+            this._selectRobot(index, false);
+        } catch {
+            // URL input must never blank the card.
+        }
+    }
+
+    private _scrollSelectedTab(): void {
+        const tab = this.shadowRoot?.querySelector(".robot-tab.selected");
+        if (tab instanceof HTMLElement && typeof tab.scrollIntoView === "function") {
+            tab.scrollIntoView({ inline: "nearest", block: "nearest" });
+        }
     }
 
     private _syncInner(): void {
