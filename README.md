@@ -64,7 +64,8 @@ The map works with Xiaomi, Roborock, Dreame, Valetudo, Viomi, and the other plat
 **Several robots, any screen**
 
 - **Robot tabs.** One robot hides the tab strip. Two or more robots show a scrolling strip of every
-  configured name. Only the selected robot's map is mounted.
+  configured name. Only the selected robot's map is mounted. A Home tile can open one robot with
+  `?robot=` or `#name` ([station configuration](docs/station.md#open-a-robot-from-the-url)).
 - **Phone layout.** Below a 700 px card width the card stacks as identity, map, Start, then the
   dock tiles, so a phone can start a room clean without scrolling past the station first.
   Room names stay on the map, including unselected rooms.

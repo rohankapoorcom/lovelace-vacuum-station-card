@@ -8,3 +8,4 @@ Recorded: 2026-12-13 (moved from `AGENTS.md`). Updated: 2026-12-14 (module list 
 - A member modules need is not `private`. Tests reach a few internals through thin delegates on the class (`_getSelection`, `_restoreMapView`, `_rotateMap`, ...): keep them when moving code.
 - Shared helpers in `src/`: `conditions.ts`, `watched-entities.ts`, `templating.ts` (`[[variables]]`, Jinja), `pointer.ts`, `clipboard.ts`, `utils.ts`. Empty YAML keys are normalised away in `src/config-normalization.ts` before anything reads the configuration; keep that pass in front of validation and rendering when adding a config field.
 - Room detection: `RoomColorDetector` (`src/model/room-color-detector.ts`) with stages in `src/model/room-detection/` (`colours.ts`, `components.ts`, `shared-floor.ts`, `tint.ts`, `geometry.ts`, `shared.ts`).
+- The station host (`src/station/host-card.ts`) is wiring too: URL robot selection lives in `src/station/url-robot.ts`.

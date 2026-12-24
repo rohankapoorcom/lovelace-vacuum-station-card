@@ -15,6 +15,14 @@ const { ARTIFACTS, ensureSession, removeToken, connectWebSocket, describeInstanc
 
 const CARD_ENTITIES = path.join(ARTIFACTS, "entities.json");
 
+function stationRobot(name, entity) {
+    return {
+        ...card({ entity }),
+        name,
+        station: { name, model: "E2E robot" },
+    };
+}
+
 function card(overrides = {}) {
     return {
         type: "custom:better-xiaomi-vacuum-map-card",
@@ -864,6 +872,90 @@ async function main() {
                         title: "Vertical",
                         path: "vertical",
                         cards: [card()],
+                    },
+                ],
+            },
+        },
+        {
+            // station-url.spec.ts: a Home tile opens one robot on the shared Vacuums view.
+            url_path: "e2e-station",
+            title: "E2E station",
+            config: {
+                title: "E2E station",
+                views: [
+                    {
+                        title: "Home",
+                        path: "home",
+                        cards: [
+                            {
+                                type: "button",
+                                name: "Garage query",
+                                tap_action: {
+                                    action: "navigate",
+                                    navigation_path: "/e2e-station/vacuum?robot=garage",
+                                },
+                            },
+                            {
+                                type: "button",
+                                name: "Garage hash",
+                                tap_action: { action: "navigate", navigation_path: "/e2e-station/vacuum#garage" },
+                            },
+                            {
+                                type: "button",
+                                name: "Garage hash param",
+                                tap_action: {
+                                    action: "navigate",
+                                    navigation_path: "/e2e-station/vacuum#robot=garage",
+                                },
+                            },
+                        ],
+                    },
+                    {
+                        title: "Vacuum",
+                        path: "vacuum",
+                        cards: [
+                            {
+                                type: "custom:vacuum-station-card",
+                                robots: [
+                                    stationRobot("Upstairs", "vacuum.fake_vacuum"),
+                                    stationRobot("Garage", "vacuum.demo_vacuum_0_ground_floor"),
+                                ],
+                            },
+                            {
+                                type: "button",
+                                name: "Select upstairs",
+                                tap_action: {
+                                    action: "navigate",
+                                    navigation_path: "/e2e-station/vacuum?robot=upstairs",
+                                },
+                            },
+                            {
+                                type: "button",
+                                name: "Select garage",
+                                tap_action: {
+                                    action: "navigate",
+                                    navigation_path: "/e2e-station/vacuum?robot=garage",
+                                },
+                            },
+                            {
+                                type: "button",
+                                name: "Hash param garage",
+                                tap_action: {
+                                    action: "navigate",
+                                    navigation_path: "/e2e-station/vacuum#robot=garage",
+                                },
+                            },
+                            {
+                                type: "button",
+                                name: "Hash garage",
+                                tap_action: { action: "navigate", navigation_path: "/e2e-station/vacuum#garage" },
+                            },
+                        ],
+                    },
+                    {
+                        title: "Other",
+                        path: "other",
+                        cards: [{ type: "markdown", content: "Other view" }],
                     },
                 ],
             },
