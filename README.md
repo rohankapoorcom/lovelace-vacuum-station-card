@@ -67,7 +67,7 @@ The map works with Xiaomi, Roborock, Dreame, Valetudo, Viomi, and the other plat
   configured name. Only the selected robot's map is mounted.
 - **Phone layout.** Below a 700 px card width the card stacks as identity, map, Start, then the
   dock tiles, so a phone can start a room clean without scrolling past the station first.
-  Unselected rooms keep their icons and hide the name pills. Selecting a room still shows its name.
+  Room names stay on the map, including unselected rooms.
 - **Theme tokens.** The card paints with `--ha-card-background`, `--primary-text-color`,
   `--accent-color`, `--card-background-color`, and `--divider-color`.
 

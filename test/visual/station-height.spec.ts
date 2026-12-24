@@ -19,6 +19,7 @@ interface StationBox {
     mapTop: number;
     stationLeft: number;
     mapLeft: number;
+    visibleLabels: string[];
 }
 
 async function mountStation(page: Page, width: number, height: number): Promise<StationBox> {
@@ -78,6 +79,10 @@ async function mountStation(page: Page, width: number, height: number): Promise<
                 mapTop: box(layout?.querySelector(".station-map-pane"))?.top ?? 0,
                 stationLeft: box(layout?.querySelector(".station-column"))?.left ?? 0,
                 mapLeft: box(layout?.querySelector(".station-map-column"))?.left ?? 0,
+                visibleLabels: [...(layout?.querySelectorAll(".room-pill.room-label") ?? [])]
+                    .filter(pill => getComputedStyle(pill).display !== "none")
+                    .map(pill => (pill.textContent || "").trim())
+                    .filter(Boolean),
             };
         },
         { width, height },
@@ -125,6 +130,7 @@ test.describe("station card content height", () => {
         const box = await mountStation(page, 430, 932);
         expectStacked(box, "430 px phone");
         expect(box.canvas).toBeGreaterThan(120);
+        expect(box.visibleLabels.length, "phone map keeps unselected room names").toBeGreaterThan(0);
     });
 
     test("keeps the two-column layout at the 700 px breakpoint", async ({ page }) => {

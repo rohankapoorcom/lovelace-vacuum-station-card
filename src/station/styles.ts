@@ -752,10 +752,6 @@ export const stationStyles = css`
             --map-card-room-icon-wrapper-size: 24px;
         }
 
-        ha-card.layout-station .room-label-layer:not(.selected) .room-pill.room-label {
-            display: none;
-        }
-
         .station-segments {
             flex-wrap: wrap;
             justify-content: center;

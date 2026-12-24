@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1
+
+### Fixed
+
+- Phone layout keeps room names on the map. Unselected rooms no longer hide their labels.
+
 ## 1.5.0
 
 ### Changed

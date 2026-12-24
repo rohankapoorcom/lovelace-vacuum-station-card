@@ -30,6 +30,7 @@ describe("station card phone breakpoint", () => {
         expect(stationStyles.cssText).toContain("@container station-card (width < 700px)");
         expect(stationStyles.cssText).toContain("@container station-card (width >= 700px)");
         expect(stationStyles.cssText).not.toContain("@container station-card (width < 400px)");
+        expect(stationStyles.cssText).not.toContain(".room-label-layer:not(.selected) .room-pill.room-label");
     });
 });
 
