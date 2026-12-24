@@ -102,7 +102,7 @@ test("after a hash arrival and a tab click, resize and more-info do not snap bac
             }),
         );
     });
-    const dialog = page.locator("ha-more-info-dialog, more-info-dialog").first();
+    const dialog = page.getByRole("dialog");
     await dialog.waitFor({ timeout: 15_000 });
     expect(await selectedRobot(page)).toContain("Upstairs");
     await page.keyboard.press("Escape");
