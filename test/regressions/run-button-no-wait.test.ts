@@ -177,6 +177,27 @@ describe("a double tap on Start sends one run", () => {
         expect(sent(card)).toBe(2);
     });
 
+    it("after a failed run's pill is dismissed, a tap inside the double-tap time runs again", async () => {
+        const card = await mount({}, () => Promise.reject(new Error("vacuum said no")));
+        click(card, 1);
+        await settle(card.element);
+        expect(sent(card)).toBe(1);
+        const pill = (): HTMLElement => card.shadowRoot.querySelector<HTMLElement>(".floating-feedback")!;
+        expect(pill()).toBeTruthy();
+        // The failure pill covers the run button, so the dismiss tap lands on the pill.
+        pill().dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+        await settle(card.element);
+        expect((card.element as unknown as { actionFeedback: { expanded: boolean } }).actionFeedback.expanded).toBe(
+            true,
+        );
+        pill().dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+        await settle(card.element);
+        expect(cardMessage(card)).toBeUndefined();
+        click(card, 1);
+        await noTime();
+        expect(sent(card)).toBe(2);
+    });
+
     it("two quick map taps in a run_immediately mode both run: each is a new selection", async () => {
         const card = await mount({ map_modes: [{ ...ROOM_MODE, run_immediately: true } as MapModeConfig] });
         // `mount` tapped room 1, which ran; room 2 right after runs too.
