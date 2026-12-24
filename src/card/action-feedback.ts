@@ -114,12 +114,21 @@ function hasWords(message: FeedbackMessage | undefined): message is FeedbackMess
  */
 export function activateFeedbackAt(card: XiaomiVacuumMapCard, place: FeedbackPlace): boolean {
     if (!hasWords(feedbackAt(card, place))) return false;
-    return card.actionFeedback.activate();
+    const handled = card.actionFeedback.activate();
+    if (handled && place.kind === "run" && !hasWords(feedbackAt(card, place))) card.lastRunSentAt = undefined;
+    return handled;
 }
 
 /** Takes the message at a place away, if it is there (a later success of the same control). */
 export function dismissFeedbackAt(card: XiaomiVacuumMapCard, place: FeedbackPlace): void {
-    if (feedbackAt(card, place)) card.actionFeedback.dismiss();
+    if (feedbackAt(card, place)) dismissCardFeedback(card);
+}
+
+/** Takes the card's message away. A dismissed run failure lets the next tap retry. */
+export function dismissCardFeedback(card: XiaomiVacuumMapCard): void {
+    const retry = card.actionFeedbackPlace?.kind === "run" && hasWords(card.actionFeedback.message);
+    card.actionFeedback.dismiss();
+    if (retry) card.lastRunSentAt = undefined;
 }
 
 /** A refusal or failure, with the haptic that goes with it. */
@@ -147,7 +156,7 @@ export function selectionChangedFeedback(card: XiaomiVacuumMapCard): void {
     }
     if (selectionKey(card) === card.runFeedbackSelection) return;
     card.runFeedbackSelection = undefined;
-    card.actionFeedback.dismiss();
+    dismissCardFeedback(card);
 }
 
 /** A failure with Home Assistant's reason behind its chevron. */
@@ -402,7 +411,7 @@ export function positionFloatingFeedback(card: XiaomiVacuumMapCard): void {
             ? root.querySelector<HTMLElement>(".map-actions-item.main")
             : root.querySelector<HTMLElement>(".feedback-anchor");
     if (!anchor || !anchor.isConnected) {
-        card.actionFeedback.dismiss();
+        dismissCardFeedback(card);
         return;
     }
     const box = layer.getBoundingClientRect();
@@ -506,12 +515,12 @@ export function lightDismiss(card: XiaomiVacuumMapCard, event: Event): void {
                     node.classList.contains("feedback-anchor") ||
                     (card.actionFeedbackPlace?.kind === "run" && node.classList.contains("main"))),
         );
-    if (!hit) card.actionFeedback.dismiss();
+    if (!hit) dismissCardFeedback(card);
 }
 
 /** Esc takes the message away. */
 export function dismissOnEscape(card: XiaomiVacuumMapCard, event: KeyboardEvent): void {
-    if (event.key === "Escape" && hasWords(card.actionFeedback.message)) card.actionFeedback.dismiss();
+    if (event.key === "Escape" && hasWords(card.actionFeedback.message)) dismissCardFeedback(card);
 }
 
 /**
@@ -524,7 +533,7 @@ export function dismissFloatingOnScroll(card: XiaomiVacuumMapCard, event: Event)
     // A line in the card's flow scrolls with its row: a scroll cannot leave it misplaced.
     if (!place || !floats(place) || !hasWords(message) || message.inline) return;
     if (isInsideMessage(event)) return;
-    card.actionFeedback.dismiss();
+    dismissCardFeedback(card);
 }
 
 function isInsideMessage(event: Event): boolean {

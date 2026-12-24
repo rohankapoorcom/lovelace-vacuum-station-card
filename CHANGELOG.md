@@ -8,6 +8,11 @@
   `#name`), so a Home tile can land on one vacuum. A missing or unknown identifier keeps the current
   robot, which is the first robot on a fresh load.
 
+### Fixed
+
+- After a failed run, dismissing the message and tapping Start again retries the kept selection.
+  That tap was ignored when it came within half a second of the failed send.
+
 ## 1.5.1
 
 ### Fixed
