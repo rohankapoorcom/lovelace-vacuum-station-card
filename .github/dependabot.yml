@@ -1,0 +1,28 @@
+# Weekly version updates for the ecosystems this repository uses.
+# The maintenance round still applies bumps Dependabot does not cover
+# (see .agent/oss/topics/dependencies.md).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      production-dependencies:
+        dependency-type: production
+      development-dependencies:
+        dependency-type: development
+    ignore:
+      # @playwright/test is pinned exactly with the visual job image tag,
+      # PLAYWRIGHT_VERSION, playwright.config.ts and the READMEs. A lone bump
+      # fails scripts/verify --ci. The maintenance round moves those together.
+      - dependency-name: "@playwright/test"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
