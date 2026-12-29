@@ -173,7 +173,11 @@ describe("ROOM modes whose ids are not camera segments (room_source: predefined)
     });
 
     it("leaves a tap on a traced camera room alone", async () => {
-        const card = await mount([{ template: "vacuum_clean_zone_predefined", predefined_selections: ZONES }]);
+        // A segment mode beside it is what makes the card trace the camera's rooms.
+        const card = await mount([
+            { template: "vacuum_clean_zone_predefined", predefined_selections: ZONES },
+            { template: "vacuum_clean_segment" },
+        ]);
         expect(card.element.roomColorDetection?.regions.some(region => region.id === SALON)).toBe(true);
         const salon = card.element.roomColorDetection!.regions.find(region => region.id === SALON)!;
         card.element.realScale = 1;
