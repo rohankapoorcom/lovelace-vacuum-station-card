@@ -1,6 +1,41 @@
 import { type PointType } from "../../types/types";
-import { polygonContains, signedPolygonArea } from "../geometry";
+import { signedPolygonArea } from "../geometry";
 import { type BoundaryEdge, type PixelBounds } from "./shared";
+
+/**
+ * The pixels of row `y` whose centres `polygonContains` puts inside `polygon`, as `[start, end)`
+ * pairs clipped to `[left, right)`. The crossings are computed exactly as `polygonContains`
+ * computes them, so the result is the same as testing every pixel, at a cost per row instead of
+ * per pixel.
+ */
+export function polygonRowSpans(polygon: PointType[], y: number, left: number, right: number): number[] {
+    const centreY = y + 0.5;
+    const crossings: number[] = [];
+    for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index++) {
+        const [xi, yi] = polygon[index];
+        const [xj, yj] = polygon[previous];
+        if (yi > centreY !== yj > centreY) {
+            const crossing = ((xj - xi) * (centreY - yi)) / (yj - yi) + xi;
+            if (!Number.isNaN(crossing)) crossings.push(crossing);
+        }
+    }
+    crossings.sort((a, b) => a - b);
+    // A pixel is left of a crossing when `x + 0.5 < crossing`: the first pixel that is not.
+    const firstAfter = (crossing: number): number => {
+        let x = Math.ceil(crossing - 0.5);
+        while (x + 0.5 < crossing) x++;
+        while (x - 0.5 >= crossing) x--;
+        return Math.min(right, Math.max(left, x));
+    };
+    const spans: number[] = [];
+    // Inside where an odd number of crossings lie to the right.
+    for (let index = crossings.length - 1; index >= 0; index -= 2) {
+        const end = firstAfter(crossings[index]);
+        const start = index > 0 ? firstAfter(crossings[index - 1]) : left;
+        if (end > start) spans.push(start, end);
+    }
+    return spans;
+}
 
 /**
  * How well two outlines in image pixels agree, ignoring concavities: the intersection over
@@ -17,12 +52,19 @@ export function hullAgreement(first: PointType[], second: PointType[]): number {
     let intersection = 0;
     let union = 0;
     for (let y = top; y < bottom; y++) {
-        for (let x = left; x < right; x++) {
-            const inFirst = polygonContains(hulls[0], x + 0.5, y + 0.5);
-            const inSecond = polygonContains(hulls[1], x + 0.5, y + 0.5);
-            if (inFirst || inSecond) union++;
-            if (inFirst && inSecond) intersection++;
+        const a = polygonRowSpans(hulls[0], y, left, right);
+        const b = polygonRowSpans(hulls[1], y, left, right);
+        for (let i = 0; i < a.length; i += 2) {
+            union += a[i + 1] - a[i];
+            for (let j = 0; j < b.length; j += 2) {
+                const overlap = Math.min(a[i + 1], b[j + 1]) - Math.max(a[i], b[j]);
+                if (overlap > 0) {
+                    intersection += overlap;
+                    union -= overlap;
+                }
+            }
         }
+        for (let j = 0; j < b.length; j += 2) union += b[j + 1] - b[j];
     }
     return union === 0 ? 0 : intersection / union;
 }

@@ -1,6 +1,5 @@
 import { CoordinatesConverter } from "../map_objects/coordinates-converter";
 import { type CameraRoom } from "../camera-rooms";
-import { polygonContains } from "../geometry";
 import {
     BOUNDS_MARGIN,
     type ColorComponent,
@@ -16,7 +15,15 @@ import {
     type RoomOption,
     TAP_REACH,
 } from "./shared";
-import { chebyshevDistance, fillHoles, floodFill8, getBounds, getOutline, labelPoint } from "./geometry";
+import {
+    chebyshevDistance,
+    fillHoles,
+    floodFill8,
+    getBounds,
+    getOutline,
+    labelPoint,
+    polygonRowSpans,
+} from "./geometry";
 import { colorKeysIn, getColorKey, nearKey } from "./colours";
 import { roomWindow } from "./shared-floor";
 
@@ -318,8 +325,9 @@ export function reserve(entries: RoomEntry[], width: number, height: number): Ui
     entries.forEach(entry => {
         const { bounds, polygon } = entry;
         for (let y = bounds.top; y <= bounds.bottom; y++) {
-            for (let x = bounds.left; x <= bounds.right; x++) {
-                if (polygonContains(polygon, x + 0.5, y + 0.5)) reserved[y * width + x] = 1;
+            const spans = polygonRowSpans(polygon, y, bounds.left, bounds.right + 1);
+            for (let index = 0; index < spans.length; index += 2) {
+                reserved.fill(1, y * width + spans[index], y * width + spans[index + 1]);
             }
         }
     });
@@ -353,6 +361,8 @@ export function fillEnclosedAreas(labels: Int16Array, width: number, height: num
     const visited = new Uint8Array(labels.length);
     const queue = new Int32Array(labels.length);
     const limit = Math.max(ENCLOSED_AREA_LIMIT, Math.floor(labels.length * 0.002));
+    // One set of scratch maps for every area: a large map has thousands of small enclosed areas.
+    const scratch = growScratch(labels.length);
     for (let start = 0; start < labels.length; start++) {
         if (labels[start] >= 0 || visited[start]) continue;
         let head = 0;
@@ -383,7 +393,7 @@ export function fillEnclosedAreas(labels: Int16Array, width: number, height: num
             }
         }
         if (open || tail > limit) continue;
-        growLabels(labels, width, height, queue.subarray(0, tail), Number.MAX_SAFE_INTEGER, grow);
+        growLabels(labels, width, height, queue.subarray(0, tail), Number.MAX_SAFE_INTEGER, grow, scratch);
     }
 }
 
@@ -420,12 +430,14 @@ export function growLabels(
     targets: Int32Array,
     reach: number,
     grow: GrowLimits,
+    scratch: GrowScratch = growScratch(labels.length),
 ): void {
     if (targets.length === 0) return;
-    const isTarget = new Uint8Array(labels.length);
-    targets.forEach(index => {
+    const { isTarget, seen } = scratch;
+    for (let at = 0; at < targets.length; at++) {
+        const index = targets[at];
         if (!grow.reserved[index]) isTarget[index] = 1;
-    });
+    }
     const data = grow.imageData.data;
     const canTake = (label: number, index: number): boolean => {
         const bounds = grow.labelBounds[label];
@@ -439,11 +451,12 @@ export function growLabels(
         const key = getColorKey(data[offset], data[offset + 1], data[offset + 2]);
         return key === grow.labelColors[label] || !grow.usedKeys.has(key);
     };
-    let frontier: number[] = [];
-    const seen = new Uint8Array(labels.length);
+    const seeds: number[] = [];
+    let frontier = seeds;
     // Seed with labelled pixels that touch a target.
-    targets.forEach(index => {
-        if (!isTarget[index]) return;
+    for (let at = 0; at < targets.length; at++) {
+        const index = targets[at];
+        if (!isTarget[index]) continue;
         const x = index % width;
         const y = (index - x) / width;
         for (let ny = Math.max(0, y - 1); ny <= Math.min(height - 1, y + 1); ny++) {
@@ -455,7 +468,7 @@ export function growLabels(
                 }
             }
         }
-    });
+    }
     for (let step = 0; step < reach && frontier.length > 0; step++) {
         const next: number[] = [];
         frontier.forEach(index => {
@@ -473,6 +486,18 @@ export function growLabels(
         });
         frontier = next;
     }
+    for (let at = 0; at < targets.length; at++) isTarget[targets[at]] = 0;
+    for (let at = 0; at < seeds.length; at++) seen[seeds[at]] = 0;
+}
+
+/** Image-sized maps `growLabels` works in; all zero between calls. */
+interface GrowScratch {
+    readonly isTarget: Uint8Array;
+    readonly seen: Uint8Array;
+}
+
+function growScratch(length: number): GrowScratch {
+    return { isTarget: new Uint8Array(length), seen: new Uint8Array(length) };
 }
 
 /**
