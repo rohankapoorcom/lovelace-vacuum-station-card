@@ -8,11 +8,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { setCurrentMode } from "../../src/card/selection";
 import { EVENT_ROOM_CONFIG } from "../../src/const";
 import { readCameraRooms } from "../../src/model/camera-rooms";
+import { SelectionType } from "../../src/model/map_mode/selection-type";
 import { RoomColorDetector } from "../../src/model/room-color-detector";
 import type { MapModeConfig, RoomConfig, RoomConfigEventData, XiaomiVacuumMapCardConfig } from "../../src/types/types";
 import type { CardHandle } from "../harness";
 import {
     fixtureConfig,
+    fixtureHass,
     fixtureStates,
     loadSyntheticFixture,
     mockHass,
@@ -138,6 +140,20 @@ describe("room detection only where a mode uses it (#6)", () => {
         expect(card.element.selectableRooms.every(room => room.hasImageOutline)).toBe(true);
     });
 
+    it("still resumes after a config re-set replays the shown map", async () => {
+        const { card, detect } = await mount(config([ZONE]));
+        expect(detect).not.toHaveBeenCalled();
+
+        card.element.setConfig(config([ZONE]));
+        await settle(card.element, 50);
+        expect(detect).not.toHaveBeenCalled();
+
+        card.element.setConfig(config([SEGMENTS]));
+        await settle(card.element, 50);
+        expect(detect).toHaveBeenCalledTimes(1);
+        expect(card.element.roomColorDetection?.regions.length).toBeGreaterThan(0);
+    });
+
     it("traces the shown map when a preset on the same camera needs it", async () => {
         const base = config([PREDEFINED, ZONE]);
         const { card, detect } = await mount({
@@ -169,5 +185,98 @@ describe("room detection only where a mode uses it (#6)", () => {
         }
         expect(detect).toHaveBeenCalledTimes(1);
         expect(answers[0]?.rooms).toHaveLength(SAVED_ROOMS.length);
+    });
+
+    it("still traces an area-cleaning ROOM mode", async () => {
+        const bundle = loadSyntheticFixture();
+        const png = PNG.sync.read(readFileSync(bundle.mapPngPath));
+        const map = { width: png.width, height: png.height, data: new Uint8ClampedArray(png.data) };
+        const detect = vi
+            .spyOn(RoomColorDetector, "detect")
+            .mockImplementation((_image, rooms, converter) =>
+                RoomColorDetector.detectFromImageData(map, rooms, converter),
+            );
+        const card = await mountCard(
+            {
+                ...fixtureConfig(bundle),
+                map_modes: [
+                    {
+                        name: "Areas",
+                        icon: "mdi:floor-plan",
+                        selection_type: "ROOM",
+                        service_call_schema: {
+                            service: "vacuum.clean_area",
+                            service_data: { cleaning_area_id: "[[selection]]" },
+                        },
+                    },
+                ],
+            } as XiaomiVacuumMapCardConfig,
+            fixtureHass(bundle),
+        );
+        mounted.push(card);
+        await card.fireMapLoad({ width: map.width, height: map.height });
+        await settle(card.element);
+        expect(detect).toHaveBeenCalled();
+        expect(card.element.roomColorDetection?.regions.length).toBeGreaterThan(0);
+    });
+});
+
+describe("generated room mode after the map is shown (#6)", () => {
+    const SYNTHETIC = loadSyntheticFixture();
+    const SYNTHETIC_PNG = PNG.sync.read(readFileSync(SYNTHETIC.mapPngPath));
+    const SYNTHETIC_MAP = {
+        width: SYNTHETIC_PNG.width,
+        height: SYNTHETIC_PNG.height,
+        data: new Uint8ClampedArray(SYNTHETIC_PNG.data),
+    };
+
+    it("traces a default Xiaomi card whose camera already has rooms", async () => {
+        useHarnessClock();
+        const detect = vi
+            .spyOn(RoomColorDetector, "detect")
+            .mockImplementation((_image, rooms, converter) =>
+                RoomColorDetector.detectFromImageData(SYNTHETIC_MAP, rooms, converter),
+            );
+        const card = await mountCard(fixtureConfig(SYNTHETIC), fixtureHass(SYNTHETIC));
+        mounted.push(card);
+        await card.fireMapLoad({ width: SYNTHETIC_MAP.width, height: SYNTHETIC_MAP.height });
+        await settle(card.element);
+        expect(card.element.modes.some(mode => mode.selectionType === SelectionType.ROOM)).toBe(true);
+        expect(detect).toHaveBeenCalled();
+        expect(card.element.roomColorDetection?.regions.length).toBeGreaterThan(0);
+    });
+
+    it("traces the next snapshot after refreshDefaultModes adds a room mode", async () => {
+        useHarnessClock();
+        const camera = SYNTHETIC.camera;
+        const withoutRooms = { ...camera.attributes };
+        delete withoutRooms.rooms;
+        const hass = mockHass({
+            states: { ...SYNTHETIC.states, [camera.entity_id]: { ...camera, attributes: withoutRooms } as HassEntity },
+            entities: SYNTHETIC.registry,
+        });
+        const detect = vi
+            .spyOn(RoomColorDetector, "detect")
+            .mockImplementation((_image, rooms, converter) =>
+                RoomColorDetector.detectFromImageData(SYNTHETIC_MAP, rooms, converter),
+            );
+        const card = await mountCard(fixtureConfig(SYNTHETIC), hass);
+        mounted.push(card);
+        await card.fireMapLoad({ width: SYNTHETIC_MAP.width, height: SYNTHETIC_MAP.height });
+        await settle(card.element);
+        expect(card.element.modes.some(mode => mode.selectionType === SelectionType.ROOM)).toBe(false);
+        expect(detect).not.toHaveBeenCalled();
+        expect(card.element.roomColorDetection).toBeUndefined();
+
+        await card.updateHass(withState(hass, camera.entity_id, { attributes: camera.attributes }).hass);
+        await settle(card.element);
+        expect(card.element.modes.some(mode => mode.selectionType === SelectionType.ROOM)).toBe(true);
+
+        // Rooms metadata arriving does not itself redraw the snapshot. The next load must trace,
+        // the same as before unused detection was skipped: a generated ROOM mode now needs it.
+        await card.fireMapLoad({ width: SYNTHETIC_MAP.width, height: SYNTHETIC_MAP.height });
+        await settle(card.element);
+        expect(detect).toHaveBeenCalled();
+        expect(card.element.roomColorDetection?.regions.length).toBeGreaterThan(0);
     });
 });
