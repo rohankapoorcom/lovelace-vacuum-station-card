@@ -2,6 +2,7 @@ import { html, nothing, type TemplateResult } from "lit";
 
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
 import { setCurrentMode } from "../card/selection";
+import { addRectangle } from "../card/zones";
 import { computeEntityName } from "../entity-name";
 import { RepeatsType } from "../model/map_mode/repeats-type";
 import { SelectionType } from "../model/map_mode/selection-type";
@@ -356,6 +357,26 @@ function renderModeSegments(card: XiaomiVacuumMapCard, entityId: string | undefi
     `;
 }
 
+/**
+ * The station layout hides the map card's own control bar, so the `+` that adds a zone lives in
+ * the bottom bar while a drawn-zone mode is on the map.
+ */
+function renderAddZone(card: XiaomiVacuumMapCard, mode: MapMode | undefined): TemplateResult | typeof nothing {
+    if (!mode?.isManualRectangleSelection() || !card.coordinatesConverter?.calibrated) return nothing;
+    return html`
+        <button
+            class="station-round station-add-zone"
+            title="Add zone"
+            aria-label="Add zone"
+            @click=${() => {
+                addRectangle(card);
+            }}>
+            <ha-icon icon="mdi:plus"></ha-icon>
+            <span>Zone</span>
+        </button>
+    `;
+}
+
 export function renderStationBottomBar(card: XiaomiVacuumMapCard, station: StationConfig): TemplateResult {
     const vacuum = entityState(card.hass, card._getCurrentPreset()?.entity);
     const state = vacuum?.state;
@@ -428,6 +449,7 @@ export function renderStationBottomBar(card: XiaomiVacuumMapCard, station: Stati
                       `
                     : nothing
             }
+            ${renderAddZone(card, mode)}
             <button
                 class="station-round"
                 title="Locate"

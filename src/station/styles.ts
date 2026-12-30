@@ -834,6 +834,18 @@ export const stationStyles = css`
         --mdc-icon-size: 20px;
     }
 
+    .station-add-zone {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        width: auto;
+        padding: 0 12px 0 8px;
+        white-space: nowrap;
+        font-size: 13px;
+    }
+
     .station-segments {
         display: inline-flex;
         align-items: center;

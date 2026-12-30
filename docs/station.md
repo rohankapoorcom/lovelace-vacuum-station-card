@@ -74,7 +74,7 @@ The card paints with Home Assistant theme tokens: `--ha-card-background`, `--pri
 
 Start cleans the selected rooms. With no rooms selected, Start calls `vacuum.start` and cleans every room on that robot's map. The Start caption reads All rooms until a room is selected.
 
-Rooms, Zone, and Go to sit in a segmented control on the bottom-left of the map, opposite the zoom icons. Rooms is the default. The bottom bar keeps Start, repeats, Locate, cleaning type, suction, and water. Map lock, zoom, and the map-mode control use the same translucent track, border, and accent selected state as the bottom bar. Zoom keeps two tones: reset on the lighter track, zoom in and out on the same accent blue used for selected controls.
+Rooms, Zone, and Go to sit in a segmented control on the bottom-left of the map, opposite the zoom icons. Rooms is the default. The bottom bar keeps Start, repeats, Locate, cleaning type, suction, and water. In Zone mode a **+ Zone** button sits between repeats and Locate and adds another zone, up to the mode's `max_selections`. Map lock, zoom, and the map-mode control use the same translucent track, border, and accent selected state as the bottom bar. Zoom keeps two tones: reset on the lighter track, zoom in and out on the same accent blue used for selected controls.
 
 The card keeps the height of its content in a panel or masonry view. A parent that gives the card a definite height, such as a layout cell, still fills that cell.
 

@@ -13,7 +13,7 @@ import { errorMessage, wholeNumber, wrapIndex } from "../utils";
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
 import { getInternalVariables } from "./presets";
 import { getModes } from "./presets";
-import { getRoomsConfig } from "./rooms";
+import { getRoomsConfig, resumeRoomColorDetection } from "./rooms";
 import { runSelection } from "./run";
 import { setCurrentMode } from "./selection";
 import { setInternalVariable } from "./presets";
@@ -87,6 +87,7 @@ export function handleRoomsConfigGet(card: XiaomiVacuumMapCard, e: Event): void 
     if (request.camera !== undefined && request.camera !== currentPreset?.map_source?.camera) {
         return;
     }
+    resumeRoomColorDetection(card, true);
     dispatchEditorEvent(EVENT_ROOM_CONFIG, { roomConfig: getRoomsConfig(card, request.requestId) });
 }
 

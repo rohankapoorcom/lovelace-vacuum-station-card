@@ -42,7 +42,7 @@ The map works with Xiaomi, Roborock, Dreame, Valetudo, Viomi, and the other plat
   cleans every room on that robot's map. The Start caption reads All rooms until a room is
   selected.
 - **The bottom bar** keeps Start, repeats, Locate, cleaning type, suction, and water. Pause, Stop,
-  and Home appear while a run is active.
+  and Home appear while a run is active. In Zone mode, **+ Zone** adds another zone.
 - **Map lock and zoom** use the same translucent track, border, and accent selected state as the
   rest of the card. Zoom keeps two tones: reset on the lighter track, zoom in and out on the accent
   blue used for selected controls.

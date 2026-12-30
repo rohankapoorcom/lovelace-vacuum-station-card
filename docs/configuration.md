@@ -859,7 +859,9 @@ from the map and marks a configured id the camera does not report as stale (a mo
 `room_source: predefined` on a mode whose ids are its own, such as saved zones or spots, or script
 names: its rooms are exactly its `predefined_selections`, drawn from their own outlines and icons,
 the camera's rooms are not offered and no id is checked against them (so a deleted area or a renamed
-zone is not reported either). The rand256/ValetudoRE `vacuum_clean_zone_predefined` and
+zone is not reported either). When no other `ROOM` mode of the preset offers the camera's rooms, the
+card does not trace rooms from the map image at all, in any mode, so a large map loads without that
+wait. The rand256/ValetudoRE `vacuum_clean_zone_predefined` and
 `vacuum_goto_predefined` templates set it, also when you replace their `service_call_schema`;
 `room_source: camera` undoes that. `camera` says the ids are the camera's segment ids, and the card
 then never treats the mode as an area mode.
@@ -889,9 +891,10 @@ Following selection types are supported at this moment:
 
 A zone mode (`MANUAL_RECTANGLE`, `MANUAL_ROTATABLE_RECTANGLE`) opens with one zone on the map, ready to
 drag, resize and run. The `+` control adds further zones, up to the mode's `max_selections`, and each
-zone's `×` deletes it. The zone is placed again on every fresh selection: opening the mode, switching
-the preset, the `selection.clear` action and a run with `clean_selection_on_start` (the default). A
-deleted zone stays deleted until then.
+zone's `×` deletes it. On the station card that control is **+ Zone** in the bottom bar. The zone is
+placed again on every fresh selection: opening the mode, switching the preset, the `selection.clear`
+action and a run with `clean_selection_on_start` (the default). A deleted zone stays deleted until
+then.
 
 After **Start** (with `clean_selection_on_start`, the default) the map shows the zones that were sent,
 outlined and labelled as they were drawn but without the delete, resize and rotate controls, and no
