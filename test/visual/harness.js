@@ -266,7 +266,9 @@ function trackDelayedCallbacks() {
 function cardIdle(card) {
     const now = performance.now();
     const soon = [...card.delayedCallbacks].some(timer => (card.delayedCallbackDue?.get(timer) ?? 0) - now < SOON_MS);
-    return !card.isUpdatePending && !soon && !card.mapViewSaveTimer && generationDone(card);
+    return (
+        !card.isUpdatePending && !soon && !card.mapViewSaveTimer && !card.roomDetectionPending && generationDone(card)
+    );
 }
 
 /** The card on the page: the harness's own, or one a spec created in its place. */

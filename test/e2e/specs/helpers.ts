@@ -207,6 +207,7 @@ async function settleInPage(element: any, limit: number): Promise<void> {
         !element.isUpdatePending &&
         (element.delayedCallbacks?.size ?? 0) <= (element.trailingMapRefreshPending ? 1 : 0) &&
         !element.mapViewSaveTimer &&
+        !element.roomDetectionPending &&
         generated();
     const ending = () => {
         const found = new Set<Animation>();

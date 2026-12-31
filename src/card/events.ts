@@ -13,7 +13,7 @@ import { errorMessage, wholeNumber, wrapIndex } from "../utils";
 import type { XiaomiVacuumMapCard } from "../xiaomi-vacuum-map-card";
 import { getInternalVariables } from "./presets";
 import { getModes } from "./presets";
-import { getRoomsConfig, resumeRoomColorDetection } from "./rooms";
+import { getRoomsConfig, resumeRoomColorDetection, waitForRoomDetection } from "./rooms";
 import { runSelection } from "./run";
 import { setCurrentMode } from "./selection";
 import { setInternalVariable } from "./presets";
@@ -88,7 +88,14 @@ export function handleRoomsConfigGet(card: XiaomiVacuumMapCard, e: Event): void 
         return;
     }
     resumeRoomColorDetection(card, true);
-    dispatchEditorEvent(EVENT_ROOM_CONFIG, { roomConfig: getRoomsConfig(card, request.requestId) });
+    const answer = (): void => {
+        dispatchEditorEvent(EVENT_ROOM_CONFIG, { roomConfig: getRoomsConfig(card, request.requestId) });
+    };
+    if (!card.roomDetectionPending) {
+        answer();
+        return;
+    }
+    void waitForRoomDetection(card).then(answer);
 }
 
 function isRecord(value: unknown): value is Record<string, any> {

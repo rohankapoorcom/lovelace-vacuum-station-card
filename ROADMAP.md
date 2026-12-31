@@ -87,16 +87,16 @@ Accepted in the 1.0 line, each with what would fix it:
   an open-plan neighbour, or a doorway strip that runs more than a few pixels past the outline's
   bounding box. Such a room is drawn as the integration publishes it (for Valetudo's MQTT Vacuum
   Camera, a convex hull). A wider trace window for outline rooms would cover the doorway case.
-- Room detection traces the map on the main thread in one task when a snapshot loads and a ROOM
-  mode of the preset offers the camera's rooms. A detection is reused for newer snapshots of the
-  same rooms (ten minutes, one when a room was missed), so the stall comes with the first load and
-  after the map's rooms, size or calibration change. Measured
-  in Chromium (median of 7 runs, 2026-12-10), unthrottled / 4x / 6x CPU throttling as a phone
+- Room detection traces the map when a snapshot loads and a ROOM mode of the preset offers the
+  camera's rooms. The trace runs in a worker inlined in `vacuum-station-card.js`, so the dashboard
+  stays responsive; a stale worker result is ignored, and the same detector runs on the main thread
+  if a worker cannot start. A detection is reused for newer snapshots of the same rooms (ten
+  minutes, one when a room was missed), so the remaining cost comes with the first load and after
+  the map's rooms, size or calibration change. Measured on the main thread before the worker, in
+  Chromium (median of 7 runs, 2026-12-10), unthrottled / 4x / 6x CPU throttling as a phone
   proxy: the apartment fixture (304 x 216, 9 rooms) 37 / 102 / 150 ms; the same map at 912 x 648
   186 / 804 / 1170 ms; 1024 x 1024 with 20 rooms 393 / 1569 / 2382 ms (one shared colour: 455 /
-  1898 / 2867 ms). Running the trace in a worker would remove it, but makes detection asynchronous
-  (stale results, a sync fallback where a worker cannot start) and the single-file bundle needs the
-  worker's code inlined at build time.
+  1898 / 2867 ms).
 
 ## Open questions and risks
 
