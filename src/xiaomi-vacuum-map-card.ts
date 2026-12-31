@@ -29,7 +29,14 @@ import type {
     TileConfig,
     XiaomiVacuumMapCardConfig,
 } from "./types/types";
-import { CardGridOptions, CardLayout, CardPresetConfig, TranslatableString, VariablesStorage } from "./types/types";
+import {
+    CalibrationPoint,
+    CardGridOptions,
+    CardLayout,
+    CardPresetConfig,
+    TranslatableString,
+    VariablesStorage,
+} from "./types/types";
 import {
     CARD_CUSTOM_ELEMENT_NAME,
     CARD_VERSION,
@@ -354,6 +361,14 @@ export class XiaomiVacuumMapCard extends LitElement {
     mapImageLoadedWhileDetached = false;
     delayedCallbacks = new Set<number>();
     roomColorDetection?: RoomColorDetection;
+    /** Calibration the current converter was built from, sent to the detection worker. */
+    calibrationPoints?: CalibrationPoint[];
+    /** True while a worker is tracing the shown snapshot. */
+    roomDetectionPending = false;
+    /** Incremented for every detection start, so a stale worker result is ignored. */
+    roomDetectionGeneration = 0;
+    roomDetectionInFlightKey?: string;
+    roomDetectionWaiters: Array<() => void> = [];
     /** The vacuum's Home Assistant area mapping, read for a mode that cleans areas (see `refreshAreaMapping`). */
     areaMapping?: CardAreaMapping;
     areaMappingSubscription?: AreaMappingSubscription;
@@ -558,6 +573,9 @@ export class XiaomiVacuumMapCard extends LitElement {
         disconnectActiveRun(this);
         disconnectLivePath(this);
         detachAreaMapping(this);
+        this.roomDetectionGeneration++;
+        this.roomDetectionPending = false;
+        this.roomDetectionInFlightKey = undefined;
         // Its timer was cancelled with the other delayed work below.
         this.mapViewRestoreRetryPending = false;
         // Its timer would outlive the card; a re-attached card starts with the control at rest.
@@ -775,7 +793,7 @@ export class XiaomiVacuumMapCard extends LitElement {
                         }
                         this.mapImageLoadedWhileDetached = false;
                         applyLoadedMapImage(this, preset);
-                        if (this.config?.station) this.stationMapReady = true;
+                        if (this.config?.station && !this.roomDetectionPending) this.stationMapReady = true;
                         this._restoreMapView();
                         placeDefaultRectangle(this);
                     }}"
@@ -1008,7 +1026,7 @@ export class XiaomiVacuumMapCard extends LitElement {
                 const mapImage = this._getMapImage();
                 if (!mapImage?.complete || !mapImage.naturalWidth) return;
                 applyLoadedMapImage(this);
-                if (this.config?.station) this.stationMapReady = true;
+                if (this.config?.station && !this.roomDetectionPending) this.stationMapReady = true;
                 this.requestUpdate();
             }, 0);
         }

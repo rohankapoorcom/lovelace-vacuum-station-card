@@ -3,6 +3,7 @@ import type { RoomConfig, RoomConfigEventData } from "../types/types";
 import { MapExtractorRoom } from "../types/types";
 import { cameraRefreshKey } from "../model/map-refresh-policy";
 import { RoomColorDetector } from "../model/room-color-detector";
+import { canUseRoomDetectionWorker, detectRoomsSync, runRoomDetection } from "./room-detection-runner";
 import { AreaRegistry, findStaleRoomIds, isAreaId, isRoomIdLive } from "../model/room-config";
 import { roomIdAtImagePoint } from "../model/room-hit-test";
 import { MapMode } from "../model/map_mode/map-mode";
@@ -245,6 +246,7 @@ export function detectRoomColors(card: XiaomiVacuumMapCard, forEditor = false): 
     const previousSkip = card.skippedRoomColorDetectionKey;
     if (!camera || !entity || !rooms || !image?.width || !image.height) {
         card.skippedRoomColorDetectionKey = undefined;
+        cancelRoomDetection(card);
         const hadDetection = card.roomColorDetection !== undefined;
         card.roomColorDetection = undefined;
         card.lastRoomColorDetectionKey = undefined;
@@ -261,6 +263,7 @@ export function detectRoomColors(card: XiaomiVacuumMapCard, forEditor = false): 
         card.skippedRoomColorDetectionKey = undefined;
         return;
     }
+    if (card.roomDetectionPending && card.roomDetectionInFlightKey === detectionKey) return;
     // The canvas shows the snapshot the refresh policy last fetched, which lags the live entity
     // while a camera change is held for a loading snapshot or frozen in a hidden tab. Pairing the
     // live `rooms` with older pixels would record this state as detected and skip the real one;
@@ -271,11 +274,11 @@ export function detectRoomColors(card: XiaomiVacuumMapCard, forEditor = false): 
     }
     // Tracing a large map holds the main thread for seconds; no mode would read the result (#6).
     if (!forEditor && !usesRoomColorDetection(card)) {
+        cancelRoomDetection(card);
         card.skippedRoomColorDetectionKey = detectionKey;
         return;
     }
     card.skippedRoomColorDetectionKey = undefined;
-    card.lastRoomColorDetectionKey = detectionKey;
 
     const previousDetection = card.roomColorDetection;
     const converter = card.coordinatesConverter;
@@ -294,12 +297,82 @@ export function detectRoomColors(card: XiaomiVacuumMapCard, forEditor = false): 
         Date.now() - card.roomColorDetectionAt < reuseLimit &&
         previousDetection.geometryKey === RoomColorDetector.geometryKey(image.width, image.height, rooms, converter);
     if (!reusable) {
-        card.roomColorDetection = converter ? RoomColorDetector.detect(image, rooms, converter) : undefined;
-        card.roomColorDetectionAt = card.roomColorDetection ? Date.now() : undefined;
+        if (!converter) {
+            card.roomColorDetection = undefined;
+            card.roomColorDetectionAt = undefined;
+        } else if (canUseRoomDetectionWorker()) {
+            startRoomDetection(card, image, rooms, converter, detectionKey, previousDetection);
+            return;
+        } else {
+            card.roomColorDetection = detectRoomsSync(image, rooms, converter);
+            card.roomColorDetectionAt = card.roomColorDetection ? Date.now() : undefined;
+        }
     }
+    card.lastRoomColorDetectionKey = detectionKey;
     if (!card.roomColorDetection && !previousDetection) return;
 
     card._refreshRoomsAfterColorDetection();
+}
+
+function cancelRoomDetection(card: XiaomiVacuumMapCard): void {
+    if (!card.roomDetectionPending) return;
+    card.roomDetectionGeneration++;
+    card.roomDetectionPending = false;
+    card.roomDetectionInFlightKey = undefined;
+    finishRoomDetectionWaiters(card);
+}
+
+function finishRoomDetectionWaiters(card: XiaomiVacuumMapCard): void {
+    const waiters = card.roomDetectionWaiters.splice(0);
+    for (const waiter of waiters) waiter();
+}
+
+function markStationReadyIfIdle(card: XiaomiVacuumMapCard): void {
+    if (card.config?.station && !card.roomDetectionPending) card.stationMapReady = true;
+}
+
+function startRoomDetection(
+    card: XiaomiVacuumMapCard,
+    image: HTMLCanvasElement,
+    rooms: Record<string, MapExtractorRoom>,
+    converter: NonNullable<XiaomiVacuumMapCard["coordinatesConverter"]>,
+    detectionKey: string,
+    previousDetection: XiaomiVacuumMapCard["roomColorDetection"],
+): void {
+    const generation = ++card.roomDetectionGeneration;
+    card.roomDetectionPending = true;
+    card.roomDetectionInFlightKey = detectionKey;
+    void runRoomDetection(card, image, rooms, converter).then(
+        detection => {
+            if (generation !== card.roomDetectionGeneration) return;
+            card.roomDetectionPending = false;
+            card.roomDetectionInFlightKey = undefined;
+            card.roomColorDetection = detection;
+            card.roomColorDetectionAt = detection ? Date.now() : undefined;
+            card.lastRoomColorDetectionKey = detectionKey;
+            if (card.roomColorDetection || previousDetection) card._refreshRoomsAfterColorDetection();
+            markStationReadyIfIdle(card);
+            card.requestUpdate();
+            finishRoomDetectionWaiters(card);
+        },
+        () => {
+            if (generation !== card.roomDetectionGeneration) return;
+            card.roomDetectionPending = false;
+            card.roomDetectionInFlightKey = undefined;
+            card.roomColorDetection = previousDetection;
+            markStationReadyIfIdle(card);
+            card.requestUpdate();
+            finishRoomDetectionWaiters(card);
+        },
+    );
+}
+
+/** Resolves when no detection is in flight, so the editor can read traced label centres. */
+export function waitForRoomDetection(card: XiaomiVacuumMapCard): Promise<void> {
+    if (!card.roomDetectionPending) return Promise.resolve();
+    return new Promise(resolve => {
+        card.roomDetectionWaiters.push(resolve);
+    });
 }
 
 export function refreshRoomsAfterColorDetection(card: XiaomiVacuumMapCard): void {

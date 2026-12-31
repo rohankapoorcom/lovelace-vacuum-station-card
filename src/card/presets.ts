@@ -401,11 +401,12 @@ export function updateCalibration(card: XiaomiVacuumMapCard, config: CardPresetC
         result = undefined;
     }
     const calibration = JSON.stringify(result ?? null);
+    const points = result && "points" in result ? result.points : undefined;
+    card.calibrationPoints = points;
     if (previous && converterCalibrations.get(previous) === calibration) {
         card.coordinatesConverter = previous;
         return;
     }
-    const points = result && "points" in result ? result.points : undefined;
     let converter: CoordinatesConverter;
     try {
         converter = new CoordinatesConverter(points);
