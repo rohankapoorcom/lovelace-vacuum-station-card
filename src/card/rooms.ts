@@ -210,13 +210,41 @@ const ROOM_DETECTION_REUSE_MS = 10 * 60 * 1000;
  */
 const INCOMPLETE_ROOM_DETECTION_REUSE_MS = 60 * 1000;
 
-export function detectRoomColors(card: XiaomiVacuumMapCard): void {
+/**
+ * Whether a mode of the preset reads the room detection: a ROOM mode that offers the camera's rooms
+ * (or the areas drawn from them). Zone and point modes draw no rooms, and a ROOM mode with ids of its
+ * own (`room_source: predefined`) draws its configured outlines.
+ */
+function usesRoomColorDetection(card: XiaomiVacuumMapCard): boolean {
+    return card.modes.some(mode => mode.selectionType === SelectionType.ROOM && !mode.hasPredefinedRooms());
+}
+
+/**
+ * Runs a room detection that was skipped while no mode used it, once one does (another preset on the
+ * same camera, a generated room mode) or the editor asks for generated rooms. A snapshot that is
+ * still loading runs its own detection when it arrives.
+ */
+export function resumeRoomColorDetection(card: XiaomiVacuumMapCard, forEditor = false): void {
+    const skipped = card.skippedRoomColorDetectionKey;
+    if (skipped === undefined || (!forEditor && !usesRoomColorDetection(card))) return;
+    if (card.mapImageLoadingSince !== undefined) return;
+    // A missing refresh state is not a newer snapshot: the shown canvas is still the skipped one.
+    if (card.mapRefreshState !== undefined && card.mapRefreshState.cameraKey !== skipped) return;
+    detectRoomColors(card, forEditor);
+}
+
+export function detectRoomColors(card: XiaomiVacuumMapCard, forEditor = false): void {
     const preset = card._getCurrentPreset();
     const camera = preset?.map_source?.camera;
     const entity = camera ? card.hass?.states[camera] : undefined;
     const rooms = getLiveRooms(card);
     const image = card._getMapCanvas();
+    // Keep a skip of the snapshot still on the canvas across early returns. Clearing it first
+    // dropped the resume key when a later call found no canvas yet, or when the live camera had
+    // already moved on and the shown pixels were left untraced.
+    const previousSkip = card.skippedRoomColorDetectionKey;
     if (!camera || !entity || !rooms || !image?.width || !image.height) {
+        card.skippedRoomColorDetectionKey = undefined;
         const hadDetection = card.roomColorDetection !== undefined;
         card.roomColorDetection = undefined;
         card.lastRoomColorDetectionKey = undefined;
@@ -229,12 +257,24 @@ export function detectRoomColors(card: XiaomiVacuumMapCard): void {
         lastUpdated: entity.last_updated ?? entity.last_changed,
         entityPicture: entity.attributes.entity_picture,
     });
-    if (detectionKey === card.lastRoomColorDetectionKey) return;
+    if (detectionKey === card.lastRoomColorDetectionKey) {
+        card.skippedRoomColorDetectionKey = undefined;
+        return;
+    }
     // The canvas shows the snapshot the refresh policy last fetched, which lags the live entity
     // while a camera change is held for a loading snapshot or frozen in a hidden tab. Pairing the
     // live `rooms` with older pixels would record this state as detected and skip the real one;
     // the load of the newest snapshot runs detection instead.
-    if (card.mapRefreshState && card.mapRefreshState.cameraKey !== detectionKey) return;
+    if (card.mapRefreshState && card.mapRefreshState.cameraKey !== detectionKey) {
+        card.skippedRoomColorDetectionKey = previousSkip;
+        return;
+    }
+    // Tracing a large map holds the main thread for seconds; no mode would read the result (#6).
+    if (!forEditor && !usesRoomColorDetection(card)) {
+        card.skippedRoomColorDetectionKey = detectionKey;
+        return;
+    }
+    card.skippedRoomColorDetectionKey = undefined;
     card.lastRoomColorDetectionKey = detectionKey;
 
     const previousDetection = card.roomColorDetection;

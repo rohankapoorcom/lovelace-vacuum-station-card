@@ -87,9 +87,10 @@ Accepted in the 1.0 line, each with what would fix it:
   an open-plan neighbour, or a doorway strip that runs more than a few pixels past the outline's
   bounding box. Such a room is drawn as the integration publishes it (for Valetudo's MQTT Vacuum
   Camera, a convex hull). A wider trace window for outline rooms would cover the doorway case.
-- Room detection traces the map on the main thread in one task when a snapshot loads. A detection
-  is reused for newer snapshots of the same rooms (ten minutes, one when a room was missed), so the
-  stall comes with the first load and after the map's rooms, size or calibration change. Measured
+- Room detection traces the map on the main thread in one task when a snapshot loads and a ROOM
+  mode of the preset offers the camera's rooms. A detection is reused for newer snapshots of the
+  same rooms (ten minutes, one when a room was missed), so the stall comes with the first load and
+  after the map's rooms, size or calibration change. Measured
   in Chromium (median of 7 runs, 2026-12-10), unthrottled / 4x / 6x CPU throttling as a phone
   proxy: the apartment fixture (304 x 216, 9 rooms) 37 / 102 / 150 ms; the same map at 912 x 648
   186 / 804 / 1170 ms; 1024 x 1024 with 20 rooms 393 / 1569 / 2382 ms (one shared colour: 455 /

@@ -133,6 +133,7 @@ import {
     getUnsendableRoomIds,
     handleRoomColorClick,
     refreshRoomsAfterColorDetection,
+    resumeRoomColorDetection,
 } from "./card/rooms";
 import {
     currentMapSelectChanged,
@@ -357,6 +358,8 @@ export class XiaomiVacuumMapCard extends LitElement {
     areaMapping?: CardAreaMapping;
     areaMappingSubscription?: AreaMappingSubscription;
     lastRoomColorDetectionKey?: string;
+    /** The shown snapshot whose room detection was skipped because no mode used it. */
+    skippedRoomColorDetectionKey?: string;
     /** When `roomColorDetection` was traced from the pixels (`Date.now()`), for its reuse limit. */
     roomColorDetectionAt?: number;
     mapRefreshState?: MapRefreshState;
@@ -1024,6 +1027,7 @@ export class XiaomiVacuumMapCard extends LitElement {
             oldHass && this.hass && checkIfEntitiesChanged(this.entitiesToManuallyUpdate, oldHass, this.hass);
         this._updateElements(changed);
         updateMapResizeObserver(this);
+        resumeRoomColorDetection(this);
         // A mode that cleans areas draws them from the vacuum's area mapping; a registry change may
         // have re-mapped them.
         refreshAreaMapping(this);
