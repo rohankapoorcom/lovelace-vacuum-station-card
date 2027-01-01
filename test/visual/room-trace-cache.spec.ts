@@ -62,7 +62,7 @@ test("a cache hit paints the same room outlines as a fresh scan", async ({ page 
     await mount(page);
     const first = await outlines(page);
 
-    await page.evaluate(() => (window as unknown as HarnessWindow).visualHarness.mount(config()));
+    await page.evaluate(input => (window as unknown as HarnessWindow).visualHarness.mount(input), config());
     await expect
         .poll(() => page.locator(CARD).evaluate((card: any) => card.roomColorDetection?.regions.length ?? 0))
         .toBe(9);
