@@ -4,6 +4,13 @@ import { MapExtractorRoom } from "../types/types";
 import { cameraRefreshKey } from "../model/map-refresh-policy";
 import { RoomColorDetector } from "../model/room-color-detector";
 import { canUseRoomDetectionWorker, detectRoomsSync, runRoomDetection } from "./room-detection-runner";
+import {
+    buildRoomTraceKey,
+    canUseRoomTraceCache,
+    lookupRoomTrace,
+    saveRoomTrace,
+    type RoomTraceKey,
+} from "./room-trace-cache";
 import { AreaRegistry, findStaleRoomIds, isAreaId, isRoomIdLive } from "../model/room-config";
 import { roomIdAtImagePoint } from "../model/room-hit-test";
 import { MapMode } from "../model/map_mode/map-mode";
@@ -300,6 +307,9 @@ export function detectRoomColors(card: XiaomiVacuumMapCard, forEditor = false): 
         if (!converter) {
             card.roomColorDetection = undefined;
             card.roomColorDetectionAt = undefined;
+        } else if (canUseRoomTraceCache()) {
+            startCachedRoomDetection(card, image, camera, rooms, converter, detectionKey, previousDetection);
+            return;
         } else if (canUseRoomDetectionWorker()) {
             startRoomDetection(card, image, rooms, converter, detectionKey, previousDetection);
             return;
@@ -329,6 +339,84 @@ function finishRoomDetectionWaiters(card: XiaomiVacuumMapCard): void {
 
 function markStationReadyIfIdle(card: XiaomiVacuumMapCard): void {
     if (card.config?.station && !card.roomDetectionPending) card.stationMapReady = true;
+}
+
+function scanRooms(
+    card: XiaomiVacuumMapCard,
+    image: HTMLCanvasElement,
+    rooms: Record<string, MapExtractorRoom>,
+    converter: NonNullable<XiaomiVacuumMapCard["coordinatesConverter"]>,
+): Promise<XiaomiVacuumMapCard["roomColorDetection"]> {
+    if (canUseRoomDetectionWorker()) return runRoomDetection(card, image, rooms, converter);
+    return Promise.resolve(detectRoomsSync(image, rooms, converter));
+}
+
+function finishDetection(
+    card: XiaomiVacuumMapCard,
+    generation: number,
+    detectionKey: string,
+    previousDetection: XiaomiVacuumMapCard["roomColorDetection"],
+    detection: XiaomiVacuumMapCard["roomColorDetection"],
+    cacheKey: RoomTraceKey | undefined,
+    fromCache: boolean,
+): void {
+    if (generation !== card.roomDetectionGeneration) return;
+    card.roomDetectionPending = false;
+    card.roomDetectionInFlightKey = undefined;
+    card.roomColorDetection = detection;
+    card.roomColorDetectionAt = detection ? Date.now() : undefined;
+    card.lastRoomColorDetectionKey = detectionKey;
+    if (card.roomColorDetection || previousDetection) card._refreshRoomsAfterColorDetection();
+    markStationReadyIfIdle(card);
+    card.requestUpdate();
+    finishRoomDetectionWaiters(card);
+    if (!fromCache && cacheKey && detection?.complete === true) {
+        void saveRoomTrace(cacheKey, detection);
+    }
+}
+
+function startCachedRoomDetection(
+    card: XiaomiVacuumMapCard,
+    image: HTMLCanvasElement,
+    camera: string,
+    rooms: Record<string, MapExtractorRoom>,
+    converter: NonNullable<XiaomiVacuumMapCard["coordinatesConverter"]>,
+    detectionKey: string,
+    previousDetection: XiaomiVacuumMapCard["roomColorDetection"],
+): void {
+    const generation = ++card.roomDetectionGeneration;
+    card.roomDetectionPending = true;
+    card.roomDetectionInFlightKey = detectionKey;
+    void (async () => {
+        let cacheKey: RoomTraceKey | undefined;
+        try {
+            cacheKey = await buildRoomTraceKey(image, camera, rooms, converter);
+            if (generation !== card.roomDetectionGeneration) return;
+            if (cacheKey) {
+                const hit = await lookupRoomTrace(cacheKey);
+                if (generation !== card.roomDetectionGeneration) return;
+                if (hit) {
+                    finishDetection(card, generation, detectionKey, previousDetection, hit, cacheKey, true);
+                    return;
+                }
+            }
+            const detection = await scanRooms(card, image, rooms, converter);
+            finishDetection(card, generation, detectionKey, previousDetection, detection, cacheKey, false);
+        } catch {
+            if (generation !== card.roomDetectionGeneration) return;
+            try {
+                const detection = await scanRooms(card, image, rooms, converter);
+                finishDetection(card, generation, detectionKey, previousDetection, detection, undefined, false);
+            } catch {
+                card.roomDetectionPending = false;
+                card.roomDetectionInFlightKey = undefined;
+                card.roomColorDetection = previousDetection;
+                markStationReadyIfIdle(card);
+                card.requestUpdate();
+                finishRoomDetectionWaiters(card);
+            }
+        }
+    })();
 }
 
 function startRoomDetection(
