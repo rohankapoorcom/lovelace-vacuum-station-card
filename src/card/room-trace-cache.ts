@@ -119,6 +119,16 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | undefined>
     });
 }
 
+function rememberDatabase(db: IDBDatabase): void {
+    db.onclose = () => {
+        openDb = undefined;
+    };
+    db.onversionchange = () => {
+        db.close();
+        openDb = undefined;
+    };
+}
+
 function openDatabase(): Promise<IDBDatabase | undefined> {
     if (openDb) return openDb;
     const factory = indexedDbFactory();
@@ -126,11 +136,17 @@ function openDatabase(): Promise<IDBDatabase | undefined> {
     openDb = new Promise(resolve => {
         let settled = false;
         const finish = (db: IDBDatabase | undefined): void => {
-            if (settled) return;
+            if (settled) {
+                db?.close();
+                return;
+            }
             settled = true;
+            clearTimeout(timer);
             if (!db) openDb = undefined;
+            else rememberDatabase(db);
             resolve(db);
         };
+        const timer = setTimeout(() => finish(undefined), ROOM_TRACE_LOOKUP_MS);
         try {
             const request = factory.open(ROOM_TRACE_DB_NAME, ROOM_TRACE_SCHEMA);
             request.onupgradeneeded = () => {
@@ -223,7 +239,14 @@ function isStrongHit(record: unknown, key: RoomTraceKey): record is RoomTraceRec
                 Number.isFinite(region.center[0]) &&
                 Number.isFinite(region.center[1]) &&
                 Array.isArray(region.outline) &&
-                region.outline.length >= 3,
+                region.outline.length >= 3 &&
+                region.outline.every(
+                    point =>
+                        Array.isArray(point) &&
+                        point.length === 2 &&
+                        Number.isFinite(point[0]) &&
+                        Number.isFinite(point[1]),
+                ),
         )
     ) {
         return false;
@@ -407,6 +430,8 @@ async function writeRecord(key: RoomTraceKey, record: RoomTraceRecord): Promise<
 /** Stores a complete scan. Failures never delay or undo the rooms already shown. */
 export async function saveRoomTrace(key: RoomTraceKey, detection: RoomColorDetection): Promise<void> {
     if (detection.complete !== true) return;
+    if (detection.width !== key.width || detection.height !== key.height) return;
+    if (detection.labels.length !== key.width * key.height) return;
     const now = Date.now();
     const draft: Omit<RoomTraceRecord, "byteSize"> = {
         schemaVersion: ROOM_TRACE_SCHEMA,
@@ -422,9 +447,14 @@ export async function saveRoomTrace(key: RoomTraceKey, detection: RoomColorDetec
         pixelHash: key.pixelHash,
         geometryKey: detection.geometryKey ?? key.geometryKey,
         complete: true,
-        regions: detection.regions,
-        labelRoomIds: detection.labelRoomIds,
-        labels: detection.labels,
+        regions: detection.regions.map(region => ({
+            id: region.id,
+            colorKey: region.colorKey,
+            center: [region.center[0], region.center[1]],
+            outline: region.outline.map(point => [point[0], point[1]] as PointType),
+        })),
+        labelRoomIds: [...detection.labelRoomIds],
+        labels: new Int16Array(detection.labels),
         roomIdByColor: [...detection.roomIdByColor.entries()],
         savedAt: now,
         lastAccessedAt: now,

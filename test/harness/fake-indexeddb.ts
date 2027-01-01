@@ -155,6 +155,8 @@ export function installFakeIndexedDb(options: FakeIndexedDbOptions = {}): {
                 return tx;
             },
             close: () => undefined,
+            onclose: null as ((event: Event) => void) | null,
+            onversionchange: null as ((event: Event) => void) | null,
         };
     };
 

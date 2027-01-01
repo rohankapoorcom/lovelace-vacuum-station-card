@@ -56,11 +56,35 @@ async function outlines(page: Page): Promise<string> {
         );
 }
 
+/** Image-pixel taps on both sides of two walls the published hulls overlap. */
+const WALL_TAPS: Array<{ point: [number, number]; room: string }> = [
+    { point: [157, 110], room: "13" },
+    { point: [166, 110], room: "14" },
+    { point: [265, 98], room: "17" },
+    { point: [265, 106], room: "18" },
+];
+
+async function tapRooms(page: Page): Promise<string[]> {
+    const ids: string[] = [];
+    for (const tap of WALL_TAPS) {
+        const room = await page.locator(CARD).evaluate((card: any, point: [number, number]) => {
+            const detection = card.roomColorDetection;
+            if (!detection) return undefined;
+            const label = detection.labels[point[1] * detection.width + point[0]];
+            return label >= 0 ? detection.labelRoomIds[label] : undefined;
+        }, tap.point);
+        ids.push(String(room));
+    }
+    return ids;
+}
+
 test("a cache hit paints the same room outlines as a fresh scan", async ({ page }) => {
     await page.goto("/");
     await page.waitForFunction(() => (window as unknown as HarnessWindow).visualHarness?.ready);
     await mount(page);
     const first = await outlines(page);
+    const firstTaps = await tapRooms(page);
+    expect(firstTaps).toEqual(WALL_TAPS.map(tap => tap.room));
 
     await page.evaluate(input => (window as unknown as HarnessWindow).visualHarness.mount(input), config());
     await expect
@@ -68,4 +92,5 @@ test("a cache hit paints the same room outlines as a fresh scan", async ({ page 
         .toBe(9);
     await settled(page);
     expect(await outlines(page)).toBe(first);
+    expect(await tapRooms(page)).toEqual(firstTaps);
 });

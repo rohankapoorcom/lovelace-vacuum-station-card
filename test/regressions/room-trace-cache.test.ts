@@ -237,6 +237,17 @@ describe("room trace cache", () => {
         expect(detect).toHaveBeenCalled();
         expect(quota.element.roomColorDetection?.regions.length).toBeGreaterThan(0);
         await quota.cleanup();
+        fake.restore();
+        resetRoomTraceCache();
+
+        fake = installFakeIndexedDb({ hangOpen: true });
+        detect.mockClear();
+        const hung = await mountCard(roomsConfig(), fixtureHass(FIXTURE));
+        await hung.fireMapLoad({ width: MAP.width, height: MAP.height });
+        await waitForDetection(hung);
+        expect(detect).toHaveBeenCalled();
+        expect(hung.element.roomColorDetection?.regions.length).toBeGreaterThan(0);
+        await hung.cleanup();
     });
 
     it("treats corrupt labels, a false complete flag or a truncated record as a miss", async () => {
@@ -269,6 +280,21 @@ describe("room trace cache", () => {
         await waitForDetection(truncated);
         expect(detect).toHaveBeenCalled();
         await truncated.cleanup();
+
+        fake.updateRecords(record => {
+            const regions = record.regions as Array<{ outline: unknown }>;
+            if (regions[0])
+                regions[0].outline = [
+                    [0, 0],
+                    [1, 1],
+                ];
+        });
+        detect.mockClear();
+        const badOutline = await mountCard(roomsConfig(), fixtureHass(FIXTURE));
+        await badOutline.fireMapLoad({ width: MAP.width, height: MAP.height });
+        await waitForDetection(badOutline);
+        expect(detect).toHaveBeenCalled();
+        await badOutline.cleanup();
     });
 
     it("lets two cards on one origin share a hit and keeps different cameras apart", async () => {
