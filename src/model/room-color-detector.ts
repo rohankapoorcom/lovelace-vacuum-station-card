@@ -41,6 +41,12 @@ export type {
     RoomDetectionOptions,
 } from "./room-detection/shared";
 
+/**
+ * Bumped whenever `detectFromImageData` can change outlines, centres, labels or `complete`.
+ * The persistent room-trace cache keys on this, not on the card version.
+ */
+export const ROOM_DETECTOR_REVISION = 1;
+
 export class RoomColorDetector {
     public static getColorKey(red: number, green: number, blue: number): number {
         return getColorKey(red, green, blue);
